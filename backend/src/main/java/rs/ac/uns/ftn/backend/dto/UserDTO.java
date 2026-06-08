@@ -1,0 +1,36 @@
+package rs.ac.uns.ftn.backend.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+import rs.ac.uns.ftn.backend.model.User;
+
+@Getter
+@Setter
+public class UserDTO {
+
+    private Long id;
+    private String username;
+    private String firstName;
+    private String lastName;
+    private String email;
+    private String phoneNumber;
+    private String profilePicture;
+    private String about;
+    private String role;
+    private String status;
+
+    public static UserDTO fromUser(User user) {
+        UserDTO dto = new UserDTO();
+        dto.setId(user.getId());
+        dto.setUsername(user.getUsername());
+        dto.setFirstName(user.getFirstName());
+        dto.setLastName(user.getLastName());
+        dto.setEmail(user.getEmail());
+        dto.setPhoneNumber(user.getPhoneNumber());
+        dto.setProfilePicture(user.getProfilePicture());
+        dto.setAbout(user.getAbout());
+        dto.setRole(user.getRole().name());
+        dto.setStatus(user.getStatus().name());
+        return dto;
+    }
+}
