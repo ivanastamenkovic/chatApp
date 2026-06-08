@@ -1,0 +1,91 @@
+package rs.ac.uns.ftn.backend.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.model.UserRole;
+import rs.ac.uns.ftn.backend.model.UserStatus;
+import rs.ac.uns.ftn.backend.repository.UserRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public User register(String username, String password, String firstName,
+                         String lastName, String email, String phoneNumber,
+                         String profilePicture) {
+
+        if (userRepository.existsByUsername(username)) {
+            throw new RuntimeException("Korisničko ime već postoji.");
+        }
+        if (userRepository.existsByEmail(email)) {
+            throw new RuntimeException("Email već postoji.");
+        }
+
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(password));
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setEmail(email);
+        user.setPhoneNumber(phoneNumber);
+        user.setProfilePicture(profilePicture);
+        user.setRole(UserRole.USER);
+        user.setStatus(UserStatus.PENDING);
+        user.setCreatedAt(LocalDateTime.now());
+
+        return userRepository.save(user);
+    }
+
+    public List<User> searchUsers(String query) {
+        return userRepository.searchUsers(query);
+    }
+
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
+    public List<User> getPendingUsers() {
+        return userRepository.findByStatus(UserStatus.PENDING);
+    }
+
+    public User approveUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        user.setStatus(UserStatus.ACTIVE);
+        return userRepository.save(user);
+    }
+
+    public void rejectUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        userRepository.delete(user);
+    }
+
+    public User blockUser(Long userId, String reason) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        user.setStatus(UserStatus.BLOCKED);
+        user.setBlockReason(reason);
+        return userRepository.save(user);
+    }
+
+    public void updateLastActivity(Long userId) {
+        userRepository.findById(userId).ifPresent(user -> {
+            user.setLastActivity(LocalDateTime.now());
+            userRepository.save(user);
+        });
+    }
+}

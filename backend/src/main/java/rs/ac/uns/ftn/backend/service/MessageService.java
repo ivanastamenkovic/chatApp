@@ -1,0 +1,62 @@
+package rs.ac.uns.ftn.backend.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import rs.ac.uns.ftn.backend.model.*;
+import rs.ac.uns.ftn.backend.repository.MessageRepository;
+import rs.ac.uns.ftn.backend.repository.UserRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class MessageService {
+
+    private final MessageRepository messageRepository;
+    private final UserRepository userRepository;
+    private final ConversationService conversationService;
+
+    public Message sendMessage(Long senderId, Long conversationId, String content) {
+        User sender = userRepository.findById(senderId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+
+        Conversation conversation = conversationService.findById(conversationId);
+
+        Message message = new Message();
+        message.setSender(sender);
+        message.setConversation(conversation);
+        message.setContent(content);
+        message.setSentAt(LocalDateTime.now());
+        message.setStatus(MessageStatus.SENT);
+        message.setStarred(false);
+
+        Message saved = messageRepository.save(message);
+
+        conversationService.updateLastMessageAt(conversationId);
+
+        return saved;
+    }
+
+    public List<Message> getMessages(Long conversationId) {
+        return messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+    }
+
+    public Long getUnreadCount(Long conversationId, Long userId) {
+        return messageRepository.countUnreadMessages(
+                conversationId, userId, MessageStatus.READ);
+    }
+
+    public void markAsRead(Long conversationId, Long userId) {
+        List<Message> messages = messageRepository
+                .findByConversationIdOrderBySentAtAsc(conversationId);
+
+        messages.stream()
+                .filter(m -> !m.getSender().getId().equals(userId)
+                        && m.getStatus() != MessageStatus.READ)
+                .forEach(m -> {
+                    m.setStatus(MessageStatus.READ);
+                    messageRepository.save(m);
+                });
+    }
+}
