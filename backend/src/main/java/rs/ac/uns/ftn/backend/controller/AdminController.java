@@ -1,0 +1,47 @@
+package rs.ac.uns.ftn.backend.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import rs.ac.uns.ftn.backend.dto.UserDTO;
+import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.service.UserService;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
+public class AdminController {
+
+    private final UserService userService;
+
+    @GetMapping("/pending")
+    public ResponseEntity<List<UserDTO>> getPendingUsers() {
+        List<UserDTO> users = userService.getPendingUsers()
+                .stream()
+                .map(UserDTO::fromUser)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(users);
+    }
+
+    @PutMapping("/approve/{userId}")
+    public ResponseEntity<UserDTO> approveUser(@PathVariable Long userId) {
+        User user = userService.approveUser(userId);
+        return ResponseEntity.ok(UserDTO.fromUser(user));
+    }
+
+    @DeleteMapping("/reject/{userId}")
+    public ResponseEntity<String> rejectUser(@PathVariable Long userId) {
+        userService.rejectUser(userId);
+        return ResponseEntity.ok("Korisnik je odbijen i obrisan.");
+    }
+
+    @PutMapping("/block/{userId}")
+    public ResponseEntity<UserDTO> blockUser(@PathVariable Long userId,
+                                             @RequestParam String reason) {
+        User user = userService.blockUser(userId, reason);
+        return ResponseEntity.ok(UserDTO.fromUser(user));
+    }
+}
