@@ -1,0 +1,43 @@
+<div class="admin-container">
+  <div class="admin-header">
+    <h1>Admin panel</h1>
+    <div class="header-actions">
+      <a routerLink="/chat" class="chat-link">Idi na chat</a>
+      <button class="logout-btn" (click)="logout()">Odjava</button>
+    </div>
+  </div>
+
+  <div class="message" *ngIf="message">{{ message }}</div>
+
+  <div class="pending-section">
+    <h2>Zahtevi za registraciju</h2>
+
+    <table *ngIf="pendingUsers.length > 0">
+      <thead>
+      <tr>
+        <th>Korisničko ime</th>
+        <th>Ime i prezime</th>
+        <th>Email</th>
+        <th>Telefon</th>
+        <th>Akcije</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let user of pendingUsers">
+        <td>{{ user.username }}</td>
+        <td>{{ user.firstName }} {{ user.lastName }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.phoneNumber || '-' }}</td>
+        <td class="actions">
+          <button class="approve-btn" (click)="approve(user)">Odobri</button>
+          <button class="reject-btn" (click)="reject(user)">Odbij</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <p class="empty-state" *ngIf="pendingUsers.length === 0">
+      Nema novih zahteva za registraciju.
+    </p>
+  </div>
+</div>

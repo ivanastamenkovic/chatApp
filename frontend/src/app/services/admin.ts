@@ -1,0 +1,31 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { User } from '../models/user.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AdminService {
+  private apiUrl = 'http://localhost:8080/api/admin';
+
+  constructor(private http: HttpClient) {}
+
+  getPendingUsers(): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/pending`);
+  }
+
+  approveUser(userId: number): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/approve/${userId}`, {});
+  }
+
+  rejectUser(userId: number): Observable<string> {
+    return this.http.delete(`${this.apiUrl}/reject/${userId}`, { responseType: 'text' });
+  }
+
+  blockUser(userId: number, reason: string): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/block/${userId}`, {}, {
+      params: { reason }
+    });
+  }
+}
