@@ -1,0 +1,106 @@
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #EFECE3;
+  padding: 2rem 0;
+}
+
+.register-card {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  width: 400px;
+  text-align: center;
+
+  h1 {
+    color: #4A70A9;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: black;
+    margin-bottom: 1.5rem;
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: 0.8rem;
+
+  .form-group {
+    flex: 1;
+  }
+}
+
+.form-group {
+  text-align: left;
+  margin-bottom: 1rem;
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+    color: black;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #8FABD4;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: #4A70A9;
+    }
+  }
+}
+
+button {
+  width: 100%;
+  padding: 0.7rem;
+  background: #4A70A9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+
+  &:hover {
+    background: #8FABD4;
+  }
+}
+
+.error {
+  color: #d32f2f;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.success {
+  color: #2e7d32;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.login-link {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+
+  a {
+    color: #4A70A9;
+    text-decoration: none;
+    transition: all 0.2s ease;
+
+    &:hover {
+      font-weight: bold;
+      color: #35598A;
+    }
+  }
+}
