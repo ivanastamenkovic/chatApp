@@ -1,6 +1,21 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Conversation } from '../models/conversation.model';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
-export class Conversation {}
+export class ConversationService {
+  private apiUrl = 'http://localhost:8080/api/conversations';
+
+  constructor(private http: HttpClient) {}
+
+  getMyConversations(): Observable<Conversation[]> {
+    return this.http.get<Conversation[]>(this.apiUrl);
+  }
+
+  startConversation(otherUserId: number): Observable<Conversation> {
+    return this.http.post<Conversation>(`${this.apiUrl}/start/${otherUserId}`, {});
+  }
+}
