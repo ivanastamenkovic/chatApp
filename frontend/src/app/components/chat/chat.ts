@@ -1,0 +1,108 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ConversationService } from '../../services/conversation';
+import { MessageService } from '../../services/message';
+import { UserService } from '../../services/user';
+import { AuthService } from '../../services/auth';
+import { Conversation } from '../../models/conversation.model';
+import { Message } from '../../models/message.model';
+import { User } from '../../models/user.model';
+
+@Component({
+  selector: 'app-chat',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './chat.html',
+  styleUrl: './chat.scss'
+})
+export class Chat implements OnInit {
+  conversations: Conversation[] = [];
+  activeConversation: Conversation | null = null;
+  messages: Message[] = [];
+  newMessageText = '';
+
+  searchQuery = '';
+  searchResults: User[] = [];
+
+  currentUsername: string | null = null;
+
+  constructor(
+    private conversationService: ConversationService,
+    private messageService: MessageService,
+    private userService: UserService,
+    private authService: AuthService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.currentUsername = this.authService.getUsername();
+    this.loadConversations();
+  }
+
+  loadConversations(): void {
+    this.conversationService.getMyConversations().subscribe({
+      next: (data) => this.conversations = data,
+      error: (err) => console.error(err)
+    });
+  }
+
+  getOtherUser(conversation: Conversation): User {
+    return conversation.user1.username === this.currentUsername
+      ? conversation.user2
+      : conversation.user1;
+  }
+
+  openConversation(conversation: Conversation): void {
+    this.activeConversation = conversation;
+    this.messageService.getMessages(conversation.id).subscribe({
+      next: (data) => {
+        this.messages = data;
+        this.messageService.markAsRead(conversation.id).subscribe();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  sendMessage(): void {
+    if (!this.newMessageText.trim() || !this.activeConversation) return;
+
+    this.messageService.sendMessage(this.activeConversation.id, this.newMessageText).subscribe({
+      next: (message) => {
+        this.messages.push(message);
+        this.newMessageText = '';
+        this.loadConversations();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  onSearch(): void {
+    if (!this.searchQuery.trim()) {
+      this.searchResults = [];
+      return;
+    }
+    this.userService.searchUsers(this.searchQuery).subscribe({
+      next: (data) => this.searchResults = data,
+      error: (err) => console.error(err)
+    });
+  }
+
+  startConversationWith(user: User): void {
+    this.conversationService.startConversation(user.id).subscribe({
+      next: (conversation) => {
+        this.searchQuery = '';
+        this.searchResults = [];
+        this.loadConversations();
+        this.openConversation(conversation);
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+}

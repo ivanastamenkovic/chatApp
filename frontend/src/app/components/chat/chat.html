@@ -1,0 +1,80 @@
+<div class="chat-app">
+  <!-- LEVA STRANA - lista razgovora -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>SitApp</h2>
+      <button class="logout-btn" (click)="logout()">Odjava</button>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Pretražite korisnike..."
+        [(ngModel)]="searchQuery"
+        (input)="onSearch()">
+    </div>
+
+    <!-- rezultati pretrage -->
+    <div class="search-results" *ngIf="searchResults.length > 0">
+      <div class="search-result-item" *ngFor="let user of searchResults" (click)="startConversationWith(user)">
+        <div class="avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+        <div class="info">
+          <p class="name">{{ user.firstName }} {{ user.lastName }}</p>
+          <p class="username">&#64;{{ user.username }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- lista razgovora -->
+    <div class="conversation-list" *ngIf="searchResults.length === 0">
+      <div
+        class="conversation-item"
+        *ngFor="let conv of conversations"
+        [class.active]="activeConversation?.id === conv.id"
+        (click)="openConversation(conv)">
+        <div class="avatar">{{ getOtherUser(conv).firstName[0] }}{{ getOtherUser(conv).lastName[0] }}</div>
+        <div class="info">
+          <p class="name">{{ getOtherUser(conv).firstName }} {{ getOtherUser(conv).lastName }}</p>
+          <p class="last-message" *ngIf="conv.lastMessageAt">Poslednja aktivnost</p>
+        </div>
+      </div>
+
+      <p class="empty-state" *ngIf="conversations.length === 0">
+        Nemate nijedan razgovor. Pretražite korisnike da započnete ćaskanje!
+      </p>
+    </div>
+  </div>
+
+  <!-- DESNA STRANA - poruke -->
+  <div class="chat-window">
+    <div *ngIf="!activeConversation" class="no-conversation">
+      <p>Izaberite razgovor da započnete ćaskanje</p>
+    </div>
+
+    <div *ngIf="activeConversation" class="chat-content">
+      <div class="chat-header">
+        <div class="avatar">{{ getOtherUser(activeConversation).firstName[0] }}{{ getOtherUser(activeConversation).lastName[0] }}</div>
+        <p class="name">{{ getOtherUser(activeConversation).firstName }} {{ getOtherUser(activeConversation).lastName }}</p>
+      </div>
+
+      <div class="messages-container">
+        <div
+          class="message-bubble"
+          *ngFor="let msg of messages"
+          [class.own-message]="msg.sender.username === currentUsername">
+          <p class="content">{{ msg.content }}</p>
+          <p class="time">{{ msg.sentAt | date:'HH:mm' }}</p>
+        </div>
+      </div>
+
+      <div class="message-input">
+        <input
+          type="text"
+          placeholder="Unesite poruku..."
+          [(ngModel)]="newMessageText"
+          (keyup.enter)="sendMessage()">
+        <button (click)="sendMessage()">Pošalji</button>
+      </div>
+    </div>
+  </div>
+</div>
