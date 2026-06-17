@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ConversationService } from '../../services/conversation';
 import { MessageService } from '../../services/message';
 import { UserService } from '../../services/user';
@@ -13,7 +13,7 @@ import { User } from '../../models/user.model';
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './chat.html',
   styleUrl: './chat.scss'
 })
@@ -27,6 +27,7 @@ export class Chat implements OnInit {
   searchResults: User[] = [];
 
   currentUsername: string | null = null;
+  currentRole: string | null = '';
 
   constructor(
     private conversationService: ConversationService,
@@ -38,6 +39,7 @@ export class Chat implements OnInit {
 
   ngOnInit(): void {
     this.currentUsername = this.authService.getUsername();
+    this.currentRole = localStorage.getItem('role');
     this.loadConversations();
   }
 

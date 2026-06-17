@@ -21,8 +21,12 @@ export class Login {
   onSubmit(): void {
     this.errorMessage = '';
     this.authService.login({ username: this.username, password: this.password }).subscribe({
-      next: () => {
-        this.router.navigate(['/chat']);
+      next: (response) => {
+        if (response.role === 'ADMIN') {
+          this.router.navigate(['/admin']);
+        } else {
+          this.router.navigate(['/chat']);
+        }
       },
       error: (err) => {
         this.errorMessage = err.error || 'Greška prilikom prijave.';

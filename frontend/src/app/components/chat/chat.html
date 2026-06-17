@@ -1,9 +1,13 @@
 <div class="chat-app">
+
   <!-- LEVA STRANA - lista razgovora -->
   <div class="sidebar">
     <div class="sidebar-header">
       <h2>SitApp</h2>
-      <button class="logout-btn" (click)="logout()">Odjava</button>
+      <div class="header-actions">
+        <a *ngIf="currentRole === 'ADMIN'" routerLink="/admin" class="admin-link">Admin</a>
+        <button class="logout-btn" (click)="logout()">Odjava</button>
+      </div>
     </div>
 
     <div class="search-box">
@@ -77,4 +81,5 @@
       </div>
     </div>
   </div>
+
 </div>
