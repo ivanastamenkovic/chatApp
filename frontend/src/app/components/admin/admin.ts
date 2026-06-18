@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AdminService } from '../../services/admin';
@@ -19,8 +19,9 @@ export class Admin implements OnInit {
   constructor(
     private adminService: AdminService,
     private authService: AuthService,
-    private router: Router
-  ) {}
+    private router: Router,
+    private cdr: ChangeDetectorRef
+) {}
 
   ngOnInit(): void {
     this.loadPendingUsers();
@@ -28,7 +29,10 @@ export class Admin implements OnInit {
 
   loadPendingUsers(): void {
     this.adminService.getPendingUsers().subscribe({
-      next: (data) => this.pendingUsers = data,
+      next: (data) => {
+        this.pendingUsers = data;
+        this.cdr.detectChanges();
+      },
       error: (err) => console.error(err)
     });
   }
