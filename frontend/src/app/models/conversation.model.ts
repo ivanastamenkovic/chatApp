@@ -6,4 +6,5 @@ export interface Conversation {
   user2: User;
   createdAt: string;
   lastMessageAt: string | null;
+  unreadCount?: number;
 }

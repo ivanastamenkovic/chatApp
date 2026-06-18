@@ -2,9 +2,12 @@ package rs.ac.uns.ftn.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import rs.ac.uns.ftn.backend.dto.ConversationDTO;
 import rs.ac.uns.ftn.backend.model.Conversation;
+import rs.ac.uns.ftn.backend.model.MessageStatus;
 import rs.ac.uns.ftn.backend.model.User;
 import rs.ac.uns.ftn.backend.repository.ConversationRepository;
+import rs.ac.uns.ftn.backend.repository.MessageRepository;
 import rs.ac.uns.ftn.backend.repository.UserRepository;
 
 import java.time.LocalDateTime;
@@ -16,6 +19,7 @@ public class ConversationService {
 
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
+    private final MessageRepository messageRepository;
 
     public Conversation getOrCreateConversation(Long userId1, Long userId2) {
         return conversationRepository.findByUsers(userId1, userId2)
@@ -46,5 +50,18 @@ public class ConversationService {
         Conversation conversation = findById(conversationId);
         conversation.setLastMessageAt(LocalDateTime.now());
         conversationRepository.save(conversation);
+    }
+
+    public List<ConversationDTO> getUserConversationsWithUnread(Long userId) {
+        return conversationRepository.findAllByUserId(userId).stream()
+                .map(conv -> new ConversationDTO(
+                        conv.getId(),
+                        conv.getUser1(),
+                        conv.getUser2(),
+                        conv.getCreatedAt(),
+                        conv.getLastMessageAt(),
+                        messageRepository.countUnreadMessages(conv.getId(), userId, MessageStatus.READ)
+                ))
+                .toList();
     }
 }

@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import rs.ac.uns.ftn.backend.dto.ConversationDTO;
 import rs.ac.uns.ftn.backend.model.Conversation;
 import rs.ac.uns.ftn.backend.model.User;
 import rs.ac.uns.ftn.backend.service.ConversationService;
@@ -21,11 +22,11 @@ public class ConversationController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<Conversation>> getMyConversations(
+    public ResponseEntity<List<ConversationDTO>> getMyConversations(
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = userService.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-        return ResponseEntity.ok(conversationService.getUserConversations(user.getId()));
+        return ResponseEntity.ok(conversationService.getUserConversationsWithUnread(user.getId()));
     }
 
     @PostMapping("/start/{otherUserId}")

@@ -116,6 +116,34 @@
   .username, .last-message { margin: 0; font-size: 0.78rem; color: #888; }
 }
 
+.conversation-item {
+  position: relative;
+
+  &.has-unread {
+    background: #F0EBF8;
+
+    .name { color: #5B2D8E; }
+
+    &:hover { background: #E8E0F4; }
+  }
+}
+
+.unread-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: #8B5CF6;
+  color: white;
+  border-radius: 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .empty-state {
   text-align: center;
   color: #999;

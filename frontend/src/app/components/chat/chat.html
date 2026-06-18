@@ -35,12 +35,16 @@
         class="conversation-item"
         *ngFor="let conv of conversations"
         [class.active]="activeConversation?.id === conv.id"
+        [class.has-unread]="conv.unreadCount && conv.unreadCount > 0"
         (click)="openConversation(conv)">
         <div class="avatar">{{ getOtherUser(conv).firstName[0] }}{{ getOtherUser(conv).lastName[0] }}</div>
         <div class="info">
           <p class="name">{{ getOtherUser(conv).firstName }} {{ getOtherUser(conv).lastName }}</p>
           <p class="last-message" *ngIf="conv.lastMessageAt">Poslednja aktivnost</p>
         </div>
+        <span class="unread-badge" *ngIf="conv.unreadCount && conv.unreadCount > 0">
+      {{ conv.unreadCount }}
+    </span>
       </div>
 
       <p class="empty-state" *ngIf="conversations.length === 0">

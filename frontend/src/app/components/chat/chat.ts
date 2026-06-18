@@ -62,6 +62,7 @@ export class Chat implements OnInit {
 
   openConversation(conversation: Conversation): void {
     this.activeConversation = conversation;
+    conversation.unreadCount = 0;  // ← ovo dodaj
     this.messageService.getMessages(conversation.id).subscribe({
       next: (data) => {
         this.messages = data;
