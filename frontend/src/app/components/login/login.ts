@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -16,11 +16,18 @@ export class Login {
   password = '';
   errorMessage = '';
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   onSubmit(): void {
     this.errorMessage = '';
-    this.authService.login({ username: this.username, password: this.password }).subscribe({
+    this.authService.login({
+      username: this.username,
+      password: this.password
+    }).subscribe({
       next: (response) => {
         if (response.role === 'ADMIN') {
           this.router.navigate(['/admin']);
@@ -30,6 +37,7 @@ export class Login {
       },
       error: (err) => {
         this.errorMessage = err.error || 'Greška prilikom prijave.';
+        this.cdr.detectChanges();
       }
     });
   }
