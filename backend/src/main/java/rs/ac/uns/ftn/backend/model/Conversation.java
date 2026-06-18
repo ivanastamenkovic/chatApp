@@ -35,5 +35,6 @@ public class Conversation {
     private LocalDateTime lastMessageAt;
 
     @OneToMany(mappedBy = "conversation", cascade = CascadeType.ALL)
+    @com.fasterxml.jackson.annotation.JsonManagedReference
     private List<Message> messages = new ArrayList<>();
 }

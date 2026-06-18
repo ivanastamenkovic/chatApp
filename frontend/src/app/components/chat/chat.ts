@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -34,7 +34,8 @@ export class Chat implements OnInit {
     private messageService: MessageService,
     private userService: UserService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -45,7 +46,10 @@ export class Chat implements OnInit {
 
   loadConversations(): void {
     this.conversationService.getMyConversations().subscribe({
-      next: (data) => this.conversations = data,
+      next: (data) => {
+        this.conversations = data;
+        this.cdr.detectChanges();
+      },
       error: (err) => console.error(err)
     });
   }
@@ -61,6 +65,7 @@ export class Chat implements OnInit {
     this.messageService.getMessages(conversation.id).subscribe({
       next: (data) => {
         this.messages = data;
+        this.cdr.detectChanges();
         this.messageService.markAsRead(conversation.id).subscribe();
       },
       error: (err) => console.error(err)
@@ -74,6 +79,7 @@ export class Chat implements OnInit {
       next: (message) => {
         this.messages.push(message);
         this.newMessageText = '';
+        this.cdr.detectChanges();
         this.loadConversations();
       },
       error: (err) => console.error(err)
@@ -83,10 +89,14 @@ export class Chat implements OnInit {
   onSearch(): void {
     if (!this.searchQuery.trim()) {
       this.searchResults = [];
+      this.cdr.detectChanges();
       return;
     }
     this.userService.searchUsers(this.searchQuery).subscribe({
-      next: (data) => this.searchResults = data,
+      next: (data) => {
+        this.searchResults = data;
+        this.cdr.detectChanges();
+      },
       error: (err) => console.error(err)
     });
   }
@@ -98,6 +108,7 @@ export class Chat implements OnInit {
         this.searchResults = [];
         this.loadConversations();
         this.openConversation(conversation);
+        this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
     });

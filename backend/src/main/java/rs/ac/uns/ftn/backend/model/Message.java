@@ -34,6 +34,7 @@ public class Message {
 
     @ManyToOne
     @JoinColumn(name = "conversation_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonBackReference
     private Conversation conversation;
 
     private boolean starred;
