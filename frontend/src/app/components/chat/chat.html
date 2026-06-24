@@ -4,10 +4,6 @@
   <div class="sidebar">
     <div class="sidebar-header">
       <h2>SitApp</h2>
-      <div class="header-actions">
-        <a *ngIf="currentRole === 'ADMIN'" routerLink="/admin" class="admin-link">Admin</a>
-        <button class="logout-btn" (click)="logout()">Odjava</button>
-      </div>
     </div>
 
     <div class="search-box">
@@ -50,6 +46,18 @@
       <p class="empty-state" *ngIf="conversations.length === 0">
         Nemate nijedan razgovor. Pretražite korisnike da započnete ćaskanje!
       </p>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="profile-toggle" (click)="toggleProfileMenu()">
+        <div class="avatar">{{ currentUserInitials }}</div>
+        <span class="profile-name">{{ currentUserFullName }}</span>
+      </div>
+
+      <div class="profile-menu" *ngIf="profileMenuOpen">
+        <a *ngIf="currentRole === 'ADMIN'" routerLink="/admin" class="menu-item">Admin panel</a>
+        <button class="menu-item logout" (click)="logout()">Odjava</button>
+      </div>
     </div>
   </div>
 

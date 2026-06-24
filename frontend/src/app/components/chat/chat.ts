@@ -38,10 +38,24 @@ export class Chat implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  currentUserFullName = '';
+  currentUserInitials = '';
+  profileMenuOpen = false;
+
   ngOnInit(): void {
     this.currentUsername = this.authService.getUsername();
     this.currentRole = localStorage.getItem('role');
+
+    const firstName = localStorage.getItem('firstName') ?? '';
+    const lastName = localStorage.getItem('lastName') ?? '';
+    this.currentUserFullName = `${firstName} ${lastName}`.trim() || this.currentUsername || '';
+    this.currentUserInitials = `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase();
+
     this.loadConversations();
+  }
+
+  toggleProfileMenu(): void {
+    this.profileMenuOpen = !this.profileMenuOpen;
   }
 
   loadConversations(): void {
@@ -116,6 +130,7 @@ export class Chat implements OnInit {
   }
 
   logout(): void {
+    this.profileMenuOpen = false;
     this.authService.logout();
     this.router.navigate(['/login']);
   }

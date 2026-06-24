@@ -69,7 +69,9 @@ public class AuthController {
             return ResponseEntity.ok(new LoginResponse(
                     token,
                     user.getUsername(),
-                    user.getRole().name()
+                    user.getRole().name(),
+                    user.getFirstName(),
+                    user.getLastName()
             ));
 
         } catch (AuthenticationException e) {
