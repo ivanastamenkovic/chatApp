@@ -48,6 +48,8 @@ export class Admin implements OnInit {
   }
 
   reject(user: User): void {
+    if (!confirm(`Da li ste sigurni da želite da odbijete korisnika ${user.username}?`)) return;
+
     this.adminService.rejectUser(user.id).subscribe({
       next: () => {
         this.message = `Korisnik ${user.username} je odbijen.`;
