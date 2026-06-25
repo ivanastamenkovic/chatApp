@@ -80,7 +80,16 @@
           *ngFor="let msg of messages"
           [class.own-message]="msg.sender.username === currentUsername">
           <p class="content">{{ msg.content }}</p>
-          <p class="time">{{ msg.sentAt | date:'HH:mm' }}</p>
+          <div class="message-meta">
+            <span class="time">{{ msg.sentAt | date:'HH:mm' }}</span>
+            <span
+              *ngIf="msg.sender.username === currentUsername"
+              class="status-icon"
+              [class.read]="msg.status === 'READ'"
+              [class.delivered]="msg.status === 'DELIVERED'">
+              {{ msg.status === 'SENT' ? '✓' : '✓✓' }}
+            </span>
+          </div>
         </div>
       </div>
 

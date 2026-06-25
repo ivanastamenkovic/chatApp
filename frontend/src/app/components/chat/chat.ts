@@ -75,13 +75,17 @@ export class Chat implements OnInit {
   }
 
   openConversation(conversation: Conversation): void {
+    if (this.activeConversation && this.activeConversation.id !== conversation.id) {
+      this.messageService.markAsRead(this.activeConversation.id).subscribe();
+    }
+
     this.activeConversation = conversation;
-    conversation.unreadCount = 0;  // ← ovo dodaj
+    conversation.unreadCount = 0;
     this.messageService.getMessages(conversation.id).subscribe({
       next: (data) => {
         this.messages = data;
         this.cdr.detectChanges();
-        this.messageService.markAsRead(conversation.id).subscribe();
+        // markAsRead se više ne poziva ovde
       },
       error: (err) => console.error(err)
     });
@@ -89,6 +93,8 @@ export class Chat implements OnInit {
 
   sendMessage(): void {
     if (!this.newMessageText.trim() || !this.activeConversation) return;
+
+    this.messageService.markAsRead(this.activeConversation.id).subscribe();
 
     this.messageService.sendMessage(this.activeConversation.id, this.newMessageText).subscribe({
       next: (message) => {

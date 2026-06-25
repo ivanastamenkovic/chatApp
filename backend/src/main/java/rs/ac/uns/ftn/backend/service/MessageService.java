@@ -38,8 +38,19 @@ public class MessageService {
         return saved;
     }
 
-    public List<Message> getMessages(Long conversationId) {
-        return messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+    public List<Message> getMessages(Long conversationId, Long userId) {
+        List<Message> messages = messageRepository
+                .findByConversationIdOrderBySentAtAsc(conversationId);
+
+        messages.stream()
+                .filter(m -> !m.getSender().getId().equals(userId)
+                        && m.getStatus() == MessageStatus.SENT)
+                .forEach(m -> {
+                    m.setStatus(MessageStatus.DELIVERED);
+                    messageRepository.save(m);
+                });
+
+        return messages;
     }
 
     public Long getUnreadCount(Long conversationId, Long userId) {

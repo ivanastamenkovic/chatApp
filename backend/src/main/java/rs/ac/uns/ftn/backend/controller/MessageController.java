@@ -32,8 +32,12 @@ public class MessageController {
     }
 
     @GetMapping("/{conversationId}")
-    public ResponseEntity<List<Message>> getMessages(@PathVariable Long conversationId) {
-        return ResponseEntity.ok(messageService.getMessages(conversationId));
+    public ResponseEntity<List<Message>> getMessages(
+            @PathVariable Long conversationId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        return ResponseEntity.ok(messageService.getMessages(conversationId, user.getId()));
     }
 
     @PutMapping("/read/{conversationId}")

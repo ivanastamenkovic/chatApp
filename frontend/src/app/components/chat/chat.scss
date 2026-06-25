@@ -256,15 +256,34 @@
   align-self: flex-start;
 
   .content { margin: 0; font-size: 1rem; }
-  .time { margin: 0.2rem 0 0; font-size: 0.7rem; color: #999; }
+
+  .message-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 0.2rem;
+  }
+
+  .time { font-size: 0.7rem; color: #999; }
+
+  .status-icon {
+    font-size: 0.7rem;
+    color: #aaa;
+
+    &.delivered { color: #aaa; }
+    &.read { color: #4A70A9; }
+  }
 
   &.own-message {
     background: #4A70A9;
     align-self: flex-end;
 
-    .content {color: #eee; }
-
+    .content { color: #eee; }
     .time { color: #e8edf5; }
+    .status-icon { color: rgba(255,255,255,0.6); }
+    .status-icon.delivered { color: rgba(255,255,255,0.6); }
+    .status-icon.read { color: white; }
   }
 }
 
