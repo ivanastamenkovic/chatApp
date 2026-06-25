@@ -55,6 +55,7 @@
       </div>
 
       <div class="profile-menu" *ngIf="profileMenuOpen">
+        <a routerLink="/profile" class="menu-item">Izmeni profil</a>
         <a *ngIf="currentRole === 'ADMIN'" routerLink="/admin" class="menu-item">Admin panel</a>
         <button class="menu-item logout" (click)="logout()">Odjava</button>
       </div>

@@ -1,0 +1,50 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <a routerLink="/chat" class="back-link">← Nazad na chat</a>
+    <h1>Moj profil</h1>
+  </div>
+
+  <div class="profile-card">
+    <h2>Lične informacije</h2>
+    <div class="message success" *ngIf="profileMessage">{{ profileMessage }}</div>
+    <div class="message error" *ngIf="profileError">{{ profileError }}</div>
+
+    <div class="form-group">
+      <label>Ime</label>
+      <input type="text" [(ngModel)]="firstName" />
+    </div>
+    <div class="form-group">
+      <label>Prezime</label>
+      <input type="text" [(ngModel)]="lastName" />
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" [(ngModel)]="email" />
+    </div>
+    <div class="form-group">
+      <label>Telefon</label>
+      <input type="text" [(ngModel)]="phoneNumber" />
+    </div>
+    <button class="save-btn" (click)="saveProfile()">Sačuvaj izmene</button>
+  </div>
+
+  <div class="profile-card">
+    <h2>Promena lozinke</h2>
+    <div class="message success" *ngIf="passwordMessage">{{ passwordMessage }}</div>
+    <div class="message error" *ngIf="passwordError">{{ passwordError }}</div>
+
+    <div class="form-group">
+      <label>Trenutna lozinka</label>
+      <input type="password" [(ngModel)]="currentPassword" />
+    </div>
+    <div class="form-group">
+      <label>Nova lozinka</label>
+      <input type="password" [(ngModel)]="newPassword" />
+    </div>
+    <div class="form-group">
+      <label>Potvrdi novu lozinku</label>
+      <input type="password" [(ngModel)]="confirmPassword" />
+    </div>
+    <button class="save-btn" (click)="changePassword()">Promeni lozinku</button>
+  </div>
+</div>

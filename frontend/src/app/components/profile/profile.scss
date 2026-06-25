@@ -1,0 +1,73 @@
+.profile-container {
+  max-width: 560px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.profile-header {
+  margin-bottom: 1.5rem;
+
+  h1 { margin: 0.4rem 0 0; }
+
+  .back-link {
+    font-size: 0.9rem;
+    color: #4A70A9;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.profile-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+  h2 { margin: 0 0 1.2rem; font-size: 1.1rem; }
+}
+
+.form-group {
+  margin-bottom: 1rem;
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 4px;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+
+    &:focus { outline: none; border-color: #4A70A9; }
+  }
+}
+
+.save-btn {
+  background: #4A70A9;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.4rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+
+  &:hover { background: #35598A; }
+}
+
+.message {
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+
+  &.success { background: #e6f4ea; color: #2e7d32; }
+  &.error { background: #fdecea; color: #c62828; }
+}
