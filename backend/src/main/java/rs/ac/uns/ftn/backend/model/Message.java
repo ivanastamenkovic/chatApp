@@ -2,9 +2,11 @@ package rs.ac.uns.ftn.backend.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Getter;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.time.LocalDateTime;
 
@@ -36,6 +38,9 @@ public class Message {
     @JoinColumn(name = "conversation_id", nullable = false)
     @com.fasterxml.jackson.annotation.JsonBackReference
     private Conversation conversation;
+
+    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<Reaction> reactions = new ArrayList<>();
 
     private boolean starred;
 }

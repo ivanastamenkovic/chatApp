@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ConversationService } from '../../services/conversation';
 import { MessageService } from '../../services/message';
+import { ReactionService } from '../../services/reaction';
 import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
 import { Conversation } from '../../models/conversation.model';
@@ -34,6 +35,7 @@ export class Chat implements OnInit {
     private messageService: MessageService,
     private userService: UserService,
     private authService: AuthService,
+    private reactionService: ReactionService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -42,6 +44,18 @@ export class Chat implements OnInit {
   currentUserFullName = '';
   currentUserInitials = '';
   profileMenuOpen = false;
+  hoveredMessageId: number | null = null;
+  availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+
+  react(msg: Message, emoji: string): void {
+    this.reactionService.toggleReaction(msg.id, emoji).subscribe({
+      next: (reactions) => {
+        msg.reactions = reactions;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
+  }
 
   ngOnInit(): void {
     this.currentUsername = this.authService.getUsername();
