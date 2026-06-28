@@ -24,6 +24,9 @@ export class Chat implements OnInit {
   messages: Message[] = [];
   newMessageText = '';
 
+  messageSearchOpen = false;
+  messageSearchQuery = '';
+
   searchQuery = '';
   searchResults: User[] = [];
 
@@ -128,6 +131,26 @@ export class Chat implements OnInit {
       },
       error: (err) => console.error(err)
     });
+  }
+
+  get filteredMessages(): Message[] {
+    if (!this.messageSearchQuery.trim()) return this.messages;
+    const q = this.messageSearchQuery.toLowerCase();
+    return this.messages.filter(m => m.content.toLowerCase().includes(q));
+  }
+
+  toggleMessageSearch(): void {
+    this.messageSearchOpen = !this.messageSearchOpen;
+    if (!this.messageSearchOpen) this.messageSearchQuery = '';
+  }
+
+  closeMessageSearch(): void {
+    this.messageSearchOpen = false;
+    this.messageSearchQuery = '';
+  }
+
+  onMessageSearch(): void {
+    this.cdr.detectChanges();
   }
 
   onSearch(): void {

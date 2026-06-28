@@ -76,12 +76,28 @@
       <div class="chat-header">
         <div class="avatar">{{ getOtherUser(activeConversation).firstName[0] }}{{ getOtherUser(activeConversation).lastName[0] }}</div>
         <p class="name">{{ getOtherUser(activeConversation).firstName }} {{ getOtherUser(activeConversation).lastName }}</p>
-      </div>
 
+        <div class="chat-actions">
+          <div class="message-search" *ngIf="messageSearchOpen">
+            <input
+              type="text"
+              placeholder="Pretraži poruke..."
+              [(ngModel)]="messageSearchQuery"
+              (input)="onMessageSearch()"
+              (keyup.escape)="closeMessageSearch()">
+            <span class="clear-search" (click)="closeMessageSearch()">✕</span>
+          </div>
+
+          <button class="action-btn" (click)="toggleMessageSearch()" [class.active]="messageSearchOpen">🔍</button>
+          <button class="action-btn disabled">🔽️</button>
+          <button class="action-btn disabled">⭐</button>
+          <button class="action-btn disabled">⚙️</button>
+        </div>
+      </div>
       <div class="messages-container">
         <div
           class="message-bubble"
-          *ngFor="let msg of messages"
+          *ngFor="let msg of filteredMessages"
           [class.own-message]="msg.sender.username === currentUsername"
           (mouseenter)="hoveredMessageId = msg.id"
           (mouseleave)="hoveredMessageId = null">
