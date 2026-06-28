@@ -70,4 +70,15 @@ public class MessageService {
                     messageRepository.save(m);
                 });
     }
+
+    public Message toggleStar(Long messageId, Long userId) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+        message.setStarred(!message.isStarred());
+        return messageRepository.save(message);
+    }
+
+    public List<Message> getStarredMessages(Long userId) {
+        return messageRepository.findStarredByUserId(userId);
+    }
 }

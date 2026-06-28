@@ -4,6 +4,7 @@ import { Register } from './components/register/register';
 import { Chat } from './components/chat/chat';
 import { Admin } from './components/admin/admin';
 import {Profile} from './components/profile/profile';
+import {Starred} from './components/starred/starred';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
@@ -11,5 +12,6 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'chat', component: Chat },
   { path: 'admin', component: Admin },
-  { path: 'profile', component: Profile }
+  { path: 'profile', component: Profile },
+  { path: 'starred', component: Starred }
 ];

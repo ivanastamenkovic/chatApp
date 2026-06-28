@@ -1,0 +1,59 @@
+.starred-container {
+  max-width: 640px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+.starred-header {
+  margin-bottom: 1.5rem;
+  h1 { margin: 0.4rem 0 0; }
+  .back-link {
+    font-size: 0.9rem;
+    color: #4A70A9;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.starred-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.starred-item {
+  background: white;
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+}
+
+.starred-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+
+  .sender { font-weight: 600; color: #333; }
+  .time { color: #999; }
+  .go-to-conv {
+    margin-left: auto;
+    color: #4A70A9;
+    text-decoration: none;
+    font-size: 0.82rem;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.starred-content {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #444;
+}
+
+.empty-state {
+  text-align: center;
+  color: #999;
+  padding: 3rem 1rem;
+}

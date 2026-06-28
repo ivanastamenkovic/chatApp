@@ -21,4 +21,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     Long countUnreadMessages(@Param("conversationId") Long conversationId,
                              @Param("userId") Long userId,
                              @Param("status") MessageStatus status);
+
+    @Query("SELECT m FROM Message m WHERE m.starred = true AND " +
+            "(m.conversation.user1.id = :userId OR m.conversation.user2.id = :userId) " +
+            "ORDER BY m.sentAt DESC")
+    List<Message> findStarredByUserId(@Param("userId") Long userId);
 }

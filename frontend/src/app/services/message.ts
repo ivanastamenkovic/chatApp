@@ -26,4 +26,12 @@ export class MessageService {
   markAsRead(conversationId: number): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/read/${conversationId}`, {});
   }
+
+  toggleStar(messageId: number): Observable<Message> {
+    return this.http.put<Message>(`${this.apiUrl}/${messageId}/star`, {});
+  }
+
+  getStarredMessages(): Observable<Message[]> {
+    return this.http.get<Message[]>(`${this.apiUrl}/starred`);
+  }
 }

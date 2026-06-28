@@ -58,4 +58,21 @@ public class MessageController {
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
         return ResponseEntity.ok(messageService.getUnreadCount(conversationId, user.getId()));
     }
+
+    @PutMapping("/{messageId}/star")
+    public ResponseEntity<Message> toggleStar(
+            @PathVariable Long messageId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        return ResponseEntity.ok(messageService.toggleStar(messageId, user.getId()));
+    }
+
+    @GetMapping("/starred")
+    public ResponseEntity<List<Message>> getStarredMessages(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        return ResponseEntity.ok(messageService.getStarredMessages(user.getId()));
+    }
 }

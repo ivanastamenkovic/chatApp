@@ -33,6 +33,14 @@ export class Chat implements OnInit {
   currentUsername: string | null = null;
   currentRole: string | null = '';
 
+  currentUserPicture = '';
+  currentUserFullName = '';
+  currentUserInitials = '';
+  profileMenuOpen = false;
+
+  openPickerId: number | null = null;
+  availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+
   constructor(
     private conversationService: ConversationService,
     private messageService: MessageService,
@@ -42,23 +50,6 @@ export class Chat implements OnInit {
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
-
-  currentUserPicture = '';
-  currentUserFullName = '';
-  currentUserInitials = '';
-  profileMenuOpen = false;
-  hoveredMessageId: number | null = null;
-  availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
-
-  react(msg: Message, emoji: string): void {
-    this.reactionService.toggleReaction(msg.id, emoji).subscribe({
-      next: (reactions) => {
-        msg.reactions = reactions;
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error(err)
-    });
-  }
 
   ngOnInit(): void {
     this.currentUsername = this.authService.getUsername();
@@ -78,6 +69,14 @@ export class Chat implements OnInit {
     });
 
     this.loadConversations();
+  }
+
+  openPicker(msgId: number): void {
+    this.openPickerId = this.openPickerId === msgId ? null : msgId;
+  }
+
+  closePicker(): void {
+    this.openPickerId = null;
   }
 
   toggleProfileMenu(): void {
@@ -107,11 +106,12 @@ export class Chat implements OnInit {
 
     this.activeConversation = conversation;
     conversation.unreadCount = 0;
+    this.openPickerId = null;
+
     this.messageService.getMessages(conversation.id).subscribe({
       next: (data) => {
         this.messages = data;
         this.cdr.detectChanges();
-        // markAsRead se više ne poziva ovde
       },
       error: (err) => console.error(err)
     });
@@ -128,6 +128,28 @@ export class Chat implements OnInit {
         this.newMessageText = '';
         this.cdr.detectChanges();
         this.loadConversations();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  react(msg: Message, emoji: string): void {
+    this.reactionService.toggleReaction(msg.id, emoji).subscribe({
+      next: (reactions) => {
+        msg.reactions = reactions;
+        this.openPickerId = null;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  toggleStar(msg: Message): void {
+    this.messageService.toggleStar(msg.id).subscribe({
+      next: (updated) => {
+        msg.starred = updated.starred;
+        this.openPickerId = null;
+        this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
     });

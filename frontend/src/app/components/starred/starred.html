@@ -1,0 +1,21 @@
+<div class="starred-container">
+  <div class="starred-header">
+    <a routerLink="/chat" class="back-link">← Nazad na chat</a>
+    <h1>⭐ Sačuvane poruke</h1>
+  </div>
+
+  <div class="empty-state" *ngIf="messages.length === 0">
+    Nemate sačuvanih poruka.
+  </div>
+
+  <div class="starred-list">
+    <div class="starred-item" *ngFor="let msg of messages">
+      <div class="starred-meta">
+        <span class="sender">{{ msg.sender.firstName }} {{ msg.sender.lastName }}</span>
+        <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
+        <a class="go-to-conv" [routerLink]="['/chat']">Idi na razgovor</a>
+      </div>
+      <p class="starred-content">{{ msg.content }}</p>
+    </div>
+  </div>
+</div>
