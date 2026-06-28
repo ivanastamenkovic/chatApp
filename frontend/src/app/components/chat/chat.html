@@ -50,7 +50,11 @@
 
     <div class="sidebar-footer">
       <div class="profile-toggle" (click)="toggleProfileMenu()">
-        <div class="avatar">{{ currentUserInitials }}</div>
+        <div class="avatar">
+          <img *ngIf="currentUserPicture" [src]="currentUserPicture" alt="profil"
+               style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          <span *ngIf="!currentUserPicture">{{ currentUserInitials }}</span>
+        </div>
         <span class="profile-name">{{ currentUserFullName }}</span>
       </div>
 

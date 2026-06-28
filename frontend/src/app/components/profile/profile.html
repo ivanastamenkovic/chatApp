@@ -9,14 +9,28 @@
     <div class="message success" *ngIf="profileMessage">{{ profileMessage }}</div>
     <div class="message error" *ngIf="profileError">{{ profileError }}</div>
 
-    <div class="form-group">
-      <label>Ime</label>
-      <input type="text" [(ngModel)]="firstName" />
+    <div class="name-avatar-row">
+      <div class="name-fields">
+        <div class="form-group">
+          <label>Ime</label>
+          <input type="text" [(ngModel)]="firstName" />
+        </div>
+        <div class="form-group">
+          <label>Prezime</label>
+          <input type="text" [(ngModel)]="lastName" />
+        </div>
+      </div>
+
+      <div class="avatar-upload">
+        <div class="avatar-preview" (click)="fileInput.click()">
+          <img *ngIf="profilePicture" [src]="profilePicture" alt="Profilna slika" />
+          <span *ngIf="!profilePicture">{{ firstName[0] }}{{ lastName[0] }}</span>
+          <div class="avatar-overlay">Promeni</div>
+        </div>
+        <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+      </div>
     </div>
-    <div class="form-group">
-      <label>Prezime</label>
-      <input type="text" [(ngModel)]="lastName" />
-    </div>
+
     <div class="form-group">
       <label>Email</label>
       <input type="email" [(ngModel)]="email" />

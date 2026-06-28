@@ -37,6 +37,7 @@ public class User {
     @Column(unique = true)
     private String phoneNumber;
 
+    @Column(columnDefinition = "TEXT")
     private String profilePicture;
 
     private String about;

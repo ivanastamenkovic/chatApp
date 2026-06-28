@@ -13,6 +13,8 @@ import { AuthService } from '../../services/auth';
   styleUrl: './profile.scss'
 })
 export class Profile implements OnInit {
+  profilePicture = '';
+
   firstName = '';
   lastName = '';
   email = '';
@@ -37,6 +39,7 @@ export class Profile implements OnInit {
   ngOnInit(): void {
     this.userService.getMyProfile().subscribe({
       next: (user) => {
+        this.profilePicture = user.profilePicture ?? '';
         this.firstName = user.firstName;
         this.lastName = user.lastName;
         this.email = user.email;
@@ -47,11 +50,24 @@ export class Profile implements OnInit {
     });
   }
 
+  onFileSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.profilePicture = reader.result as string;
+      this.cdr.detectChanges();
+    };
+    reader.readAsDataURL(file);
+  }
+
   saveProfile(): void {
     this.profileMessage = '';
     this.profileError = '';
 
     this.userService.updateProfile({
+      profilePicture: this.profilePicture,
       firstName: this.firstName,
       lastName: this.lastName,
       email: this.email,

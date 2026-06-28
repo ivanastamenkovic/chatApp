@@ -38,6 +38,7 @@ export class Chat implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
+  currentUserPicture = '';
   currentUserFullName = '';
   currentUserInitials = '';
   profileMenuOpen = false;
@@ -50,6 +51,14 @@ export class Chat implements OnInit {
     const lastName = localStorage.getItem('lastName') ?? '';
     this.currentUserFullName = `${firstName} ${lastName}`.trim() || this.currentUsername || '';
     this.currentUserInitials = `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase();
+
+    this.userService.getMyProfile().subscribe({
+      next: (user) => {
+        this.currentUserPicture = user.profilePicture ?? '';
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
 
     this.loadConversations();
   }
