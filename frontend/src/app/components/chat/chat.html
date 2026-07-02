@@ -15,21 +15,26 @@
     </div>
 
     <div class="filter-bar">
-    <div class="filter-links">
-      <span class="filter-link" [class.active]="filterByPhoto" (click)="togglePhotoFilter()">Filtrirajte po fotografiji</span>
-      <span class="filter-separator">|</span>
-      <span class="filter-link" [class.active]="showDatePicker" (click)="toggleDateFilter()">Filtrirajte po aktivnosti</span>
-    </div>
-    <div class="date-picker-wrapper" *ngIf="showDatePicker">
-      <input type="date" [(ngModel)]="filterDate" (change)="applyFilters()" />
-      <span class="clear-date" (click)="clearDateFilter()">✕</span>
-    </div>
+      <div class="filter-links">
+        <span class="filter-link" [class.active]="filterByPhoto" (click)="togglePhotoFilter()">Filtrirajte po fotografiji</span>
+        <span class="filter-separator">|</span>
+        <span class="filter-link" [class.active]="showDatePicker" (click)="toggleDateFilter()">Filtrirajte po aktivnosti</span>
+      </div>
+      <div class="date-picker-wrapper" *ngIf="showDatePicker">
+        <input type="date" [(ngModel)]="filterDate" (change)="applyFilters()" />
+        <span class="clear-date" (click)="clearDateFilter()">✕</span>
+      </div>
     </div>
 
     <!-- rezultati pretrage -->
     <div class="search-results" *ngIf="searchResults.length > 0">
       <div class="search-result-item" *ngFor="let user of searchResults" (click)="startConversationWith(user)">
-        <div class="avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+        <div class="avatar">
+          <img *ngIf="user.profilePicture"
+               [src]="user.profilePicture"
+               style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          <span *ngIf="!user.profilePicture">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+        </div>
         <div class="info">
           <p class="name">{{ user.firstName }} {{ user.lastName }}</p>
           <p class="username">&#64;{{ user.username }}</p>
@@ -45,7 +50,14 @@
         [class.active]="activeConversation?.id === conv.id"
         [class.has-unread]="conv.unreadCount && conv.unreadCount > 0"
         (click)="openConversation(conv)">
-        <div class="avatar">{{ getOtherUser(conv).firstName[0] }}{{ getOtherUser(conv).lastName[0] }}</div>
+        <div class="avatar">
+          <img *ngIf="getOtherUser(conv).profilePicture"
+               [src]="getOtherUser(conv).profilePicture"
+               style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          <span *ngIf="!getOtherUser(conv).profilePicture">
+            {{ getOtherUser(conv).firstName[0] }}{{ getOtherUser(conv).lastName[0] }}
+          </span>
+        </div>
         <div class="info">
           <p class="name">{{ getOtherUser(conv).firstName }} {{ getOtherUser(conv).lastName }}</p>
           <p class="last-message" *ngIf="conv.lastMessageAt">Poslednja aktivnost</p>
@@ -63,7 +75,8 @@
     <div class="sidebar-footer">
       <div class="profile-toggle" (click)="toggleProfileMenu()">
         <div class="avatar">
-          <img *ngIf="currentUserPicture" [src]="currentUserPicture" alt="profil"
+          <img *ngIf="currentUserPicture"
+               [src]="currentUserPicture"
                style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
           <span *ngIf="!currentUserPicture">{{ currentUserInitials }}</span>
         </div>
@@ -86,7 +99,14 @@
 
     <div *ngIf="activeConversation" class="chat-content">
       <div class="chat-header">
-        <div class="avatar">{{ getOtherUser(activeConversation).firstName[0] }}{{ getOtherUser(activeConversation).lastName[0] }}</div>
+        <div class="avatar">
+          <img *ngIf="getOtherUser(activeConversation).profilePicture"
+               [src]="getOtherUser(activeConversation).profilePicture"
+               style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          <span *ngIf="!getOtherUser(activeConversation).profilePicture">
+            {{ getOtherUser(activeConversation).firstName[0] }}{{ getOtherUser(activeConversation).lastName[0] }}
+          </span>
+        </div>
         <p class="name">{{ getOtherUser(activeConversation).firstName }} {{ getOtherUser(activeConversation).lastName }}</p>
 
         <div class="chat-actions">
