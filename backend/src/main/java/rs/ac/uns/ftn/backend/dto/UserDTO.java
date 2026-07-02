@@ -33,4 +33,16 @@ public class UserDTO {
         dto.setStatus(user.getStatus().name());
         return dto;
     }
+
+    public static UserDTO fromUserMinimal(User user) {
+        UserDTO dto = new UserDTO();
+        dto.setId(user.getId());
+        dto.setUsername(user.getUsername());
+        dto.setFirstName(user.getFirstName());
+        dto.setLastName(user.getLastName());
+        dto.setRole(user.getRole().name());
+        dto.setStatus(user.getStatus().name());
+        // bez profilePicture
+        return dto;
+    }
 }
