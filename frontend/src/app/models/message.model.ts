@@ -1,11 +1,5 @@
 import { User } from './user.model';
 
-export interface Reaction {
-  emoji: string;
-  count: number;
-  reactedByMe: boolean;
-}
-
 export interface Message {
   id: number;
   content: string;
@@ -14,4 +8,18 @@ export interface Message {
   sender: User;
   starred: boolean;
   reactions: Reaction[];
+  replyTo: ReplyTo | null;
+}
+
+export interface Reaction {
+  emoji: string;
+  count: number;
+  reactedByMe: boolean;
+}
+
+export interface ReplyTo {
+  id: number;
+  content: string;
+  senderFirstName: string;
+  senderLastName: string;
 }

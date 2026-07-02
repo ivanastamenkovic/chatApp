@@ -48,6 +48,8 @@ export class Chat implements OnInit {
   openPickerId: number | null = null;
   availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 
+  replyingTo: Message | null = null;
+
   constructor(
     private conversationService: ConversationService,
     private messageService: MessageService,
@@ -186,15 +188,29 @@ export class Chat implements OnInit {
     });
   }
 
+  setReply(msg: Message): void {
+    this.replyingTo = msg;
+    this.openPickerId = null;
+  }
+
+  cancelReply(): void {
+    this.replyingTo = null;
+  }
+
   sendMessage(): void {
     if (!this.newMessageText.trim() || !this.activeConversation) return;
 
     this.messageService.markAsRead(this.activeConversation.id).subscribe();
 
-    this.messageService.sendMessage(this.activeConversation.id, this.newMessageText).subscribe({
+    this.messageService.sendMessage(
+      this.activeConversation.id,
+      this.newMessageText,
+      this.replyingTo?.id
+    ).subscribe({
       next: (message) => {
         this.messages.push(message);
         this.newMessageText = '';
+        this.replyingTo = null;
         this.cdr.detectChanges();
         this.loadConversations();
       },

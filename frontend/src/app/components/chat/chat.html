@@ -153,6 +153,14 @@
             <div class="star-row" (click)="toggleStar(msg)">
               <span class="star-label">{{ msg.starred ? '⭐ Ukloni iz sačuvanih' : '☆ Sačuvaj poruku' }}</span>
             </div>
+            <div class="star-row" (click)="setReply(msg)">
+              <span class="star-label">↩ Odgovori</span>
+            </div>
+          </div>
+
+          <div class="reply-bubble" *ngIf="msg.replyTo">
+            <span class="reply-sender">{{ msg.replyTo.senderFirstName }} {{ msg.replyTo.senderLastName }}</span>
+            <span class="reply-text">{{ msg.replyTo.content }}</span>
           </div>
 
           <p class="content" (click)="openPicker(msg.id); $event.stopPropagation()">{{ msg.content }}</p>
@@ -181,14 +189,21 @@
       </div>
 
       <div class="message-input">
-        <input
-          type="text"
-          placeholder="Unesite poruku..."
-          [(ngModel)]="newMessageText"
-          (keyup.enter)="sendMessage()">
-        <button (click)="sendMessage()">Pošalji</button>
+        <div class="reply-preview" *ngIf="replyingTo">
+          <div class="reply-preview-content">
+            <span class="reply-preview-sender">{{ replyingTo.sender.firstName }} {{ replyingTo.sender.lastName }}</span>
+            <span class="reply-preview-text">{{ replyingTo.content }}</span>
+          </div>
+          <span class="reply-cancel" (click)="cancelReply()">✕</span>
+        </div>
+        <div class="input-row">
+          <input
+            type="text"
+            placeholder="Unesite poruku..."
+            [(ngModel)]="newMessageText"
+            (keyup.enter)="sendMessage()">
+          <button (click)="sendMessage()">Pošalji</button>
+        </div>
       </div>
-    </div>
-  </div>
 
 </div>

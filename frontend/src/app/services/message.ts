@@ -15,9 +15,10 @@ export class MessageService {
     return this.http.get<Message[]>(`${this.apiUrl}/${conversationId}`);
   }
 
-  sendMessage(conversationId: number, content: string): Observable<Message> {
+  sendMessage(conversationId: number, content: string, replyToId?: number): Observable<Message> {
+    const params = replyToId ? `?replyToId=${replyToId}` : '';
     return this.http.post<Message>(
-      `${this.apiUrl}/send/${conversationId}`,
+      `${this.apiUrl}/send/${conversationId}${params}`,
       content,
       { headers: { 'Content-Type': 'text/plain' } }
     );

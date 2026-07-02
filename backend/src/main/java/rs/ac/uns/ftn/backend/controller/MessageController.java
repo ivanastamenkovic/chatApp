@@ -26,10 +26,11 @@ public class MessageController {
     public ResponseEntity<MessageDTO> sendMessage(
             @PathVariable Long conversationId,
             @RequestBody String content,
+            @RequestParam(required = false) Long replyToId,
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = userService.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-        Message message = messageService.sendMessage(user.getId(), conversationId, content);
+        Message message = messageService.sendMessage(user.getId(), conversationId, content, replyToId);
         return ResponseEntity.ok(MessageDTO.fromMessage(message, user.getId()));
     }
 

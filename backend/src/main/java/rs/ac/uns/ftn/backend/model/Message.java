@@ -42,5 +42,9 @@ public class Message {
     @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Reaction> reactions = new ArrayList<>();
 
+    @ManyToOne
+    @JoinColumn(name = "reply_to_id")
+    private Message replyTo;
+
     private boolean starred;
 }

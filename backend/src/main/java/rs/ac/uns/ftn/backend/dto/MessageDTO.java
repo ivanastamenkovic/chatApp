@@ -20,6 +20,7 @@ public class MessageDTO {
     private UserDTO sender;
     private boolean starred;
     private List<ReactionDTO> reactions;
+    private ReplyDTO replyTo;
 
     public static MessageDTO fromMessage(Message message, Long currentUserId) {
         MessageDTO dto = new MessageDTO();
@@ -41,6 +42,10 @@ public class MessageDTO {
                         e.getValue().stream().anyMatch(r -> r.getUser().getId().equals(currentUserId))
                 ))
                 .collect(Collectors.toList()));
+
+        dto.setReplyTo(message.getReplyTo() != null
+                ? ReplyDTO.fromMessage(message.getReplyTo())
+                : null);
 
         return dto;
     }
