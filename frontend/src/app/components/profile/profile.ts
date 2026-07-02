@@ -19,6 +19,7 @@ export class Profile implements OnInit {
   lastName = '';
   email = '';
   phoneNumber = '';
+  about = '';
 
   profileMessage = '';
   profileError = '';
@@ -44,6 +45,7 @@ export class Profile implements OnInit {
         this.lastName = user.lastName;
         this.email = user.email;
         this.phoneNumber = user.phoneNumber ?? '';
+        this.about = user.about ?? '';
         this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
@@ -71,7 +73,8 @@ export class Profile implements OnInit {
       firstName: this.firstName,
       lastName: this.lastName,
       email: this.email,
-      phoneNumber: this.phoneNumber
+      phoneNumber: this.phoneNumber,
+      about: this.about
     }).subscribe({
       next: (user) => {
         this.profileMessage = 'Profil je uspešno ažuriran.';

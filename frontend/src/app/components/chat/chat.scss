@@ -135,6 +135,31 @@
   overflow: hidden;
 }
 
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.profile-about {
+  font-size: 0.72rem;
+  color: #888;
+}
+
+.header-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+
+  .name { margin: 0; font-weight: 600; color: #333; }
+
+  .user-about {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #888;
+  }
+}
+
 .info {
   display: flex;
   flex-direction: column;

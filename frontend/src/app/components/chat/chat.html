@@ -87,7 +87,10 @@
                style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
           <span *ngIf="!currentUserPicture">{{ currentUserInitials }}</span>
         </div>
-        <span class="profile-name">{{ currentUserFullName }}</span>
+        <div class="profile-info">
+          <span class="profile-name">{{ currentUserFullName }}</span>
+          <span class="profile-about" *ngIf="currentUserAbout">{{ currentUserAbout }}</span>
+        </div>
       </div>
 
       <div class="profile-menu" *ngIf="profileMenuOpen">
@@ -114,7 +117,10 @@
             {{ getOtherUser(activeConversation).firstName[0] }}{{ getOtherUser(activeConversation).lastName[0] }}
           </span>
         </div>
-        <p class="name">{{ getOtherUser(activeConversation).firstName }} {{ getOtherUser(activeConversation).lastName }}</p>
+        <div class="header-user-info">
+          <p class="name">{{ getOtherUser(activeConversation).firstName }} {{ getOtherUser(activeConversation).lastName }}</p>
+          <p class="user-about" *ngIf="getOtherUser(activeConversation).about">{{ getOtherUser(activeConversation).about }}</p>
+        </div>
 
         <div class="chat-actions">
           <div class="message-search" *ngIf="messageSearchOpen">

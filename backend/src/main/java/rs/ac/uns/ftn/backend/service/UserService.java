@@ -121,6 +121,7 @@ public class UserService {
         if (request.getLastName() != null) user.setLastName(request.getLastName());
         if (request.getPhoneNumber() != null) user.setPhoneNumber(request.getPhoneNumber());
         if (request.getProfilePicture() != null) user.setProfilePicture(request.getProfilePicture());
+        if (request.getAbout() != null) user.setAbout(request.getAbout());
 
         if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
             if (userRepository.existsByEmail(request.getEmail())) {

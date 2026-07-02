@@ -42,6 +42,7 @@ export class Chat implements OnInit {
   currentUserPicture = '';
   currentUserFullName = '';
   currentUserInitials = '';
+  currentUserAbout = '';
   profileMenuOpen = false;
 
   openPickerId: number | null = null;
@@ -69,6 +70,7 @@ export class Chat implements OnInit {
     this.userService.getMyProfile().subscribe({
       next: (user) => {
         this.currentUserPicture = user.profilePicture ?? '';
+        this.currentUserAbout = user.about ?? '';
         this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
