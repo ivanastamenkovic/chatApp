@@ -16,6 +16,7 @@ export class Admin implements OnInit {
   pendingUsers: User[] = [];
   message = '';
   blockedUsers: User[] = [];
+  activeUsers: User[] = [];
 
   constructor(
     private adminService: AdminService,
@@ -27,6 +28,7 @@ export class Admin implements OnInit {
   ngOnInit(): void {
     this.loadPendingUsers();
     this.loadBlockedUsers();
+    this.loadActiveUsers();
   }
 
   loadPendingUsers(): void {
@@ -44,7 +46,7 @@ export class Admin implements OnInit {
       next: () => {
         this.message = `Korisnik ${user.username} je odobren.`;
         this.loadPendingUsers();
-        this.cdr.detectChanges();
+        this.loadActiveUsers();
       },
       error: (err) => console.error(err)
     });
@@ -56,11 +58,11 @@ export class Admin implements OnInit {
       next: () => {
         this.message = `Korisnik ${user.username} je odbijen.`;
         this.loadPendingUsers();
-        this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
     });
   }
+
 
   loadBlockedUsers(): void {
     this.adminService.getBlockedUsers().subscribe({
@@ -84,7 +86,7 @@ export class Admin implements OnInit {
         this.message = `Korisnik ${user.username} je blokiran.`;
         this.loadPendingUsers();
         this.loadBlockedUsers();
-        this.cdr.detectChanges();
+        this.loadActiveUsers();
       },
       error: (err) => console.error(err)
     });
@@ -97,6 +99,16 @@ export class Admin implements OnInit {
         this.message = `Korisnik ${user.username} je odblokiran.`;
         this.loadBlockedUsers();
         this.loadPendingUsers();
+        this.loadActiveUsers();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  loadActiveUsers(): void {
+    this.adminService.getActiveUsers().subscribe({
+      next: (data) => {
+        this.activeUsers = data;
         this.cdr.detectChanges();
       },
       error: (err) => console.error(err)

@@ -72,4 +72,33 @@
       Nema blokiranih korisnika.
     </p>
   </div>
+
+  <div class="pending-section">
+    <h2>Aktivni korisnici</h2>
+    <table *ngIf="activeUsers.length > 0">
+      <thead>
+      <tr>
+        <th>Korisničko ime</th>
+        <th>Ime i prezime</th>
+        <th>Email</th>
+        <th>Telefon</th>
+        <th>Akcije</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let user of activeUsers">
+        <td>{{ user.username }}</td>
+        <td>{{ user.firstName }} {{ user.lastName }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.phoneNumber || '-' }}</td>
+        <td class="actions">
+          <button class="block-btn" (click)="promptBlock(user)">Blokiraj</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+    <p class="empty-state" *ngIf="activeUsers.length === 0">
+      Nema aktivnih korisnika.
+    </p>
+  </div>
 </div>

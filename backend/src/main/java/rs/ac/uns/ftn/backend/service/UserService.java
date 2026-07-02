@@ -64,6 +64,8 @@ public class UserService {
         return userRepository.findByStatus(UserStatus.PENDING);
     }
 
+    public List<User> getActiveUsers() { return userRepository.findByStatus(UserStatus.ACTIVE); }
+
     public User approveUser(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));

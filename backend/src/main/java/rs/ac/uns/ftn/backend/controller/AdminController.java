@@ -59,4 +59,13 @@ public class AdminController {
         User user = userService.unblockUser(userId);
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
+
+    @GetMapping("/active")
+    public ResponseEntity<List<UserDTO>> getActiveUsers() {
+        List<UserDTO> users = userService.getActiveUsers()
+                .stream()
+                .map(UserDTO::fromUser)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(users);
+    }
 }
