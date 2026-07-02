@@ -21,6 +21,10 @@ public class MessageService {
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
 
+        if (sender.getStatus() == UserStatus.BLOCKED) {
+            throw new RuntimeException("Blokirani korisnici ne mogu da šalju poruke.");
+        }
+
         Conversation conversation = conversationService.findById(conversationId);
 
         Message message = new Message();

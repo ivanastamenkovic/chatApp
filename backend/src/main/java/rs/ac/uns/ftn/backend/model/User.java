@@ -52,6 +52,8 @@ public class User {
 
     private String blockReason;
 
+    private java.time.LocalDateTime blockedAt;
+
     private java.time.LocalDateTime lastActivity;
 
     private java.time.LocalDateTime createdAt;

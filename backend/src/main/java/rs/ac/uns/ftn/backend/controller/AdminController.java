@@ -44,4 +44,19 @@ public class AdminController {
         User user = userService.blockUser(userId, reason);
         return ResponseEntity.ok(UserDTO.fromUser(user));
     }
+
+    @GetMapping("/blocked")
+    public ResponseEntity<List<UserDTO>> getBlockedUsers() {
+        List<UserDTO> users = userService.getBlockedUsers()
+                .stream()
+                .map(UserDTO::fromUser)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(users);
+    }
+
+    @PutMapping("/unblock/{userId}")
+    public ResponseEntity<UserDTO> unblockUser(@PathVariable Long userId) {
+        User user = userService.unblockUser(userId);
+        return ResponseEntity.ok(UserDTO.fromUser(user));
+    }
 }

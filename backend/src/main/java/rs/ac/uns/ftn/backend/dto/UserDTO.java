@@ -18,6 +18,8 @@ public class UserDTO {
     private String about;
     private String role;
     private String status;
+    private String blockReason;
+    private java.time.LocalDateTime blockedAt;
 
     public static UserDTO fromUser(User user) {
         UserDTO dto = new UserDTO();
@@ -31,6 +33,8 @@ public class UserDTO {
         dto.setAbout(user.getAbout());
         dto.setRole(user.getRole().name());
         dto.setStatus(user.getStatus().name());
+        dto.setBlockReason(user.getBlockReason());
+        dto.setBlockedAt(user.getBlockedAt());
         return dto;
     }
 

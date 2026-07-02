@@ -82,7 +82,21 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
         user.setStatus(UserStatus.BLOCKED);
         user.setBlockReason(reason);
+        user.setBlockedAt(LocalDateTime.now());
         return userRepository.save(user);
+    }
+
+    public User unblockUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        user.setStatus(UserStatus.ACTIVE);
+        user.setBlockReason(null);
+        user.setBlockedAt(null);
+        return userRepository.save(user);
+    }
+
+    public List<User> getBlockedUsers() {
+        return userRepository.findByStatus(UserStatus.BLOCKED);
     }
 
     public void updateLastActivity(Long userId) {
