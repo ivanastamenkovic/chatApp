@@ -18,11 +18,18 @@
       <div class="filter-links">
         <span class="filter-link" [class.active]="filterByPhoto" (click)="togglePhotoFilter()">Filtrirajte po fotografiji</span>
         <span class="filter-separator">|</span>
-        <span class="filter-link" [class.active]="showDatePicker" (click)="toggleDateFilter()">Filtrirajte po aktivnosti</span>
+        <span class="filter-link" [class.active]="showActivityDatePicker" (click)="toggleActivityDateFilter()">Filtrirajte po aktivnosti</span>
       </div>
-      <div class="date-picker-wrapper" *ngIf="showDatePicker">
-        <input type="date" [(ngModel)]="filterDate" (change)="applyFilters()" />
-        <span class="clear-date" (click)="clearDateFilter()">✕</span>
+      <div class="date-picker-wrapper" *ngIf="showActivityDatePicker">
+        <input type="date" [(ngModel)]="filterActivityDate" (change)="applyFilters()" />
+        <span class="clear-date" (click)="clearActivityDateFilter()">✕</span>
+      </div>
+      <div class="filter-links" style="margin-top: 4px;">
+        <span class="filter-link" [class.active]="showMessageDatePicker" (click)="toggleMessageDateFilter()">Filtrirajte razgovore po poslednjoj poruci</span>
+      </div>
+      <div class="date-picker-wrapper" *ngIf="showMessageDatePicker">
+        <input type="date" [(ngModel)]="filterMessageDate" (change)="applyFilters()" />
+        <span class="clear-date" (click)="clearMessageDateFilter()">✕</span>
       </div>
     </div>
 
@@ -121,7 +128,6 @@
           </div>
 
           <button class="action-btn" (click)="toggleMessageSearch()" [class.active]="messageSearchOpen">🔍</button>
-          <button class="action-btn disabled">🔽️</button>
           <button class="action-btn" routerLink="/starred">⭐</button>
           <button class="action-btn disabled">⚙️</button>
         </div>

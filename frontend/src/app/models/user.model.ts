@@ -9,4 +9,5 @@ export interface User {
   about: string | null;
   role: string;
   status: string;
+  lastActivity: string | null;
 }

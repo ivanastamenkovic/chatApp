@@ -31,8 +31,10 @@ export class Chat implements OnInit {
   searchResults: User[] = [];
 
   filterByPhoto = false;
-  filterDate: string = '';
-  showDatePicker = false;
+  filterActivityDate: string = '';
+  filterMessageDate: string = '';
+  showActivityDatePicker = false;
+  showMessageDatePicker = false;
 
   currentUsername: string | null = null;
   currentRole: string | null = '';
@@ -107,20 +109,29 @@ export class Chat implements OnInit {
     let result = this.conversations;
 
     if (this.filterByPhoto) {
+      result = result.filter(conv => !!this.getOtherUser(conv).profilePicture);
+    }
+
+    if (this.filterActivityDate) {
+      const selected = new Date(this.filterActivityDate);
+      selected.setHours(0, 0, 0, 0);
       result = result.filter(conv => {
-        const other = this.getOtherUser(conv);
-        return !!other.profilePicture;
+        const lastActivity = this.getOtherUser(conv).lastActivity;
+        if (!lastActivity) return false;
+        const activityDate = new Date(lastActivity);
+        activityDate.setHours(0, 0, 0, 0);
+        return activityDate >= selected;
       });
     }
 
-    if (this.filterDate) {
-      const selected = new Date(this.filterDate);
+    if (this.filterMessageDate) {
+      const selected = new Date(this.filterMessageDate);
       selected.setHours(0, 0, 0, 0);
       result = result.filter(conv => {
         if (!conv.lastMessageAt) return false;
-        const lastActive = new Date(conv.lastMessageAt);
-        lastActive.setHours(0, 0, 0, 0);
-        return lastActive >= selected;
+        const msgDate = new Date(conv.lastMessageAt);
+        msgDate.setHours(0, 0, 0, 0);
+        return msgDate >= selected;
       });
     }
 
@@ -131,14 +142,24 @@ export class Chat implements OnInit {
     this.filterByPhoto = !this.filterByPhoto;
   }
 
-  toggleDateFilter(): void {
-    this.showDatePicker = !this.showDatePicker;
-    if (!this.showDatePicker) this.filterDate = '';
+  toggleActivityDateFilter(): void {
+    this.showActivityDatePicker = !this.showActivityDatePicker;
+    if (!this.showActivityDatePicker) this.filterActivityDate = '';
   }
 
-  clearDateFilter(): void {
-    this.filterDate = '';
-    this.showDatePicker = false;
+  clearActivityDateFilter(): void {
+    this.filterActivityDate = '';
+    this.showActivityDatePicker = false;
+  }
+
+  toggleMessageDateFilter(): void {
+    this.showMessageDatePicker = !this.showMessageDatePicker;
+    if (!this.showMessageDatePicker) this.filterMessageDate = '';
+  }
+
+  clearMessageDateFilter(): void {
+    this.filterMessageDate = '';
+    this.showMessageDatePicker = false;
   }
 
   applyFilters(): void {
