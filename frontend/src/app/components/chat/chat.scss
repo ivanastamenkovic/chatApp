@@ -66,6 +66,62 @@
   &.active { background: #e8edf5; }
 }
 
+.filter-bar {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.filter-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-link {
+  font-size: 0.78rem;
+  color: #4A70A9;
+  cursor: pointer;
+  text-decoration: underline;
+
+  &:hover { color: #35598A; }
+  &.active { font-weight: 700; }
+}
+
+.filter-separator {
+  font-size: 0.78rem;
+  color: #ccc;
+}
+
+.date-picker-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #f5f7fa;
+  border: 1px solid #8FABD4;
+  border-radius: 16px;
+  padding: 2px 8px;
+
+  input[type="date"] {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .clear-date {
+    cursor: pointer;
+    color: #999;
+    font-size: 0.75rem;
+    &:hover { color: #333; }
+  }
+}
+
 .avatar {
   width: 42px;
   height: 42px;

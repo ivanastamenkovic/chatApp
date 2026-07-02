@@ -14,6 +14,18 @@
         (input)="onSearch()">
     </div>
 
+    <div class="filter-bar">
+    <div class="filter-links">
+      <span class="filter-link" [class.active]="filterByPhoto" (click)="togglePhotoFilter()">Filtrirajte po fotografiji</span>
+      <span class="filter-separator">|</span>
+      <span class="filter-link" [class.active]="showDatePicker" (click)="toggleDateFilter()">Filtrirajte po aktivnosti</span>
+    </div>
+    <div class="date-picker-wrapper" *ngIf="showDatePicker">
+      <input type="date" [(ngModel)]="filterDate" (change)="applyFilters()" />
+      <span class="clear-date" (click)="clearDateFilter()">✕</span>
+    </div>
+    </div>
+
     <!-- rezultati pretrage -->
     <div class="search-results" *ngIf="searchResults.length > 0">
       <div class="search-result-item" *ngFor="let user of searchResults" (click)="startConversationWith(user)">
@@ -29,7 +41,7 @@
     <div class="conversation-list" *ngIf="searchResults.length === 0">
       <div
         class="conversation-item"
-        *ngFor="let conv of conversations"
+        *ngFor="let conv of filteredConversations"
         [class.active]="activeConversation?.id === conv.id"
         [class.has-unread]="conv.unreadCount && conv.unreadCount > 0"
         (click)="openConversation(conv)">

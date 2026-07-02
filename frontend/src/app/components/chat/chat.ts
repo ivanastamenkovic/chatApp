@@ -30,6 +30,10 @@ export class Chat implements OnInit {
   searchQuery = '';
   searchResults: User[] = [];
 
+  filterByPhoto = false;
+  filterDate: string = '';
+  showDatePicker = false;
+
   currentUsername: string | null = null;
   currentRole: string | null = '';
 
@@ -97,6 +101,48 @@ export class Chat implements OnInit {
     return conversation.user1.username === this.currentUsername
       ? conversation.user2
       : conversation.user1;
+  }
+
+  get filteredConversations(): Conversation[] {
+    let result = this.conversations;
+
+    if (this.filterByPhoto) {
+      result = result.filter(conv => {
+        const other = this.getOtherUser(conv);
+        return !!other.profilePicture;
+      });
+    }
+
+    if (this.filterDate) {
+      const selected = new Date(this.filterDate);
+      selected.setHours(0, 0, 0, 0);
+      result = result.filter(conv => {
+        if (!conv.lastMessageAt) return false;
+        const lastActive = new Date(conv.lastMessageAt);
+        lastActive.setHours(0, 0, 0, 0);
+        return lastActive >= selected;
+      });
+    }
+
+    return result;
+  }
+
+  togglePhotoFilter(): void {
+    this.filterByPhoto = !this.filterByPhoto;
+  }
+
+  toggleDateFilter(): void {
+    this.showDatePicker = !this.showDatePicker;
+    if (!this.showDatePicker) this.filterDate = '';
+  }
+
+  clearDateFilter(): void {
+    this.filterDate = '';
+    this.showDatePicker = false;
+  }
+
+  applyFilters(): void {
+    this.cdr.detectChanges();
   }
 
   openConversation(conversation: Conversation): void {
