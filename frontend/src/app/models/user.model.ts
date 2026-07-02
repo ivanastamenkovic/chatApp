@@ -10,4 +10,6 @@ export interface User {
   role: string;
   status: string;
   lastActivity: string | null;
+  blockReason: string | null;
+  blockedAt: string | null;
 }

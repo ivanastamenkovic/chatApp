@@ -23,9 +23,15 @@ export class AdminService {
     return this.http.delete(`${this.apiUrl}/reject/${userId}`, { responseType: 'text' });
   }
 
+  getBlockedUsers(): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/blocked`);
+  }
+
   blockUser(userId: number, reason: string): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/block/${userId}`, {}, {
-      params: { reason }
-    });
+    return this.http.put<User>(`${this.apiUrl}/block/${userId}?reason=${encodeURIComponent(reason)}`, {});
+  }
+
+  unblockUser(userId: number): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/unblock/${userId}`, {});
   }
 }

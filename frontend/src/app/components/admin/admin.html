@@ -11,7 +11,6 @@
 
   <div class="pending-section">
     <h2>Zahtevi za registraciju</h2>
-
     <table *ngIf="pendingUsers.length > 0">
       <thead>
       <tr>
@@ -29,15 +28,48 @@
         <td>{{ user.email }}</td>
         <td>{{ user.phoneNumber || '-' }}</td>
         <td class="actions">
-          <button class="approve-btn" (click)="approve(user)">Odobri</button>
-          <button class="reject-btn" (click)="reject(user)">Odbij</button>
+          <div class="actions-left">
+            <button class="approve-btn" (click)="approve(user)">Odobri</button>
+            <button class="reject-btn" (click)="reject(user)">Odbij</button>
+          </div>
+          <button class="block-btn" (click)="promptBlock(user)">Blokiraj</button>
         </td>
       </tr>
       </tbody>
     </table>
-
     <p class="empty-state" *ngIf="pendingUsers.length === 0">
       Nema novih zahteva za registraciju.
+    </p>
+  </div>
+
+  <div class="pending-section">
+    <h2>Blokirani korisnici</h2>
+    <table *ngIf="blockedUsers.length > 0">
+      <thead>
+      <tr>
+        <th>Korisničko ime</th>
+        <th>Ime i prezime</th>
+        <th>Email</th>
+        <th>Razlog</th>
+        <th>Datum blokade</th>
+        <th>Akcije</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let user of blockedUsers">
+        <td>{{ user.username }}</td>
+        <td>{{ user.firstName }} {{ user.lastName }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.blockReason || '-' }}</td>
+        <td>{{ user.blockedAt | date:'dd.MM.yyyy HH:mm' }}</td>
+        <td class="actions">
+          <button class="approve-btn unblock-btn" (click)="unblock(user)">Odblokiraj</button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+    <p class="empty-state" *ngIf="blockedUsers.length === 0">
+      Nema blokiranih korisnika.
     </p>
   </div>
 </div>

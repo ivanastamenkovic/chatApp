@@ -50,6 +50,9 @@ public class User {
     @Column(nullable = false)
     private UserStatus status;
 
+    @Enumerated(EnumType.STRING)
+    private UserStatus previousStatus;
+
     private String blockReason;
 
     private java.time.LocalDateTime blockedAt;

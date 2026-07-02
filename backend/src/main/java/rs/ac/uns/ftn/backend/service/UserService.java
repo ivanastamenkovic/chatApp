@@ -80,6 +80,7 @@ public class UserService {
     public User blockUser(Long userId, String reason) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        user.setPreviousStatus(user.getStatus());  // sačuvaj prethodni status
         user.setStatus(UserStatus.BLOCKED);
         user.setBlockReason(reason);
         user.setBlockedAt(LocalDateTime.now());
@@ -89,9 +90,13 @@ public class UserService {
     public User unblockUser(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-        user.setStatus(UserStatus.ACTIVE);
+        UserStatus restore = user.getPreviousStatus() != null
+                ? user.getPreviousStatus()
+                : UserStatus.ACTIVE;
+        user.setStatus(restore);
         user.setBlockReason(null);
         user.setBlockedAt(null);
+        user.setPreviousStatus(null);
         return userRepository.save(user);
     }
 
