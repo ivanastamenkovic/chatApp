@@ -126,6 +126,7 @@ public class GroupService {
             member.setRole(GroupRole.MEMBER);
             member.setJoinedAt(LocalDateTime.now());
             groupMemberRepository.save(member);
+            groupMemberRepository.flush();
             sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
                     + " je dodao/la " + newMember.getFirstName() + " " + newMember.getLastName());
         }
@@ -146,6 +147,7 @@ public class GroupService {
 
         groupMemberRepository.findByGroupAndUser(group, memberToRemove)
                 .ifPresent(groupMemberRepository::delete);
+                groupMemberRepository.flush();
 
         sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
                 + " je uklonio/la " + memberToRemove.getFirstName() + " " + memberToRemove.getLastName());
@@ -168,6 +170,7 @@ public class GroupService {
             m.setRole(makeAdmin ? GroupRole.ADMIN : GroupRole.MEMBER);
             groupMemberRepository.save(m);
         });
+        groupMemberRepository.flush();
 
         return GroupDTO.fromGroup(groupRepository.findById(groupId).get(), adminId);
     }
@@ -186,8 +189,16 @@ public class GroupService {
                     + " je promenio/la naziv grupe u \"" + name + "\"");
             group.setName(name);
         }
-        if (description != null) group.setDescription(description);
-        if (picture != null) group.setPicture(picture);
+        if (description != null && !description.equals(group.getDescription())) {
+            sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
+                    + " je promenio/la opis grupe");
+            group.setDescription(description);
+        }
+        if (picture != null && !picture.equals(group.getPicture())) {
+            sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
+                    + " je promenio/la sliku grupe");
+            group.setPicture(picture);
+        }
 
         return GroupDTO.fromGroup(groupRepository.save(group), adminId);
     }
