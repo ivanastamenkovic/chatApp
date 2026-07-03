@@ -33,20 +33,24 @@ public class GroupService {
         group.setPicture(picture);
         group.setCreatedAt(LocalDateTime.now());
         group.setInviteCode(UUID.randomUUID().toString());
-        group = groupRepository.save(group);
+
+        final Group savedGroup = groupRepository.save(group);
 
         GroupMember creatorMember = new GroupMember();
-        creatorMember.setGroup(group);
+        creatorMember.setGroup(savedGroup);
         creatorMember.setUser(creator);
         creatorMember.setRole(GroupRole.ADMIN);
         creatorMember.setJoinedAt(LocalDateTime.now());
         groupMemberRepository.save(creatorMember);
 
         for (Long memberId : memberIds) {
-            if (memberId.equals(creatorId)) continue;
+            if (memberId.equals(creatorId)) {
+                continue;
+            }
+
             userRepository.findById(memberId).ifPresent(user -> {
                 GroupMember member = new GroupMember();
-                member.setGroup(group);
+                member.setGroup(savedGroup);
                 member.setUser(user);
                 member.setRole(GroupRole.MEMBER);
                 member.setJoinedAt(LocalDateTime.now());
@@ -54,9 +58,10 @@ public class GroupService {
             });
         }
 
-        Group saved = groupRepository.findById(group.getId())
+        Group result = groupRepository.findById(savedGroup.getId())
                 .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        return GroupDTO.fromGroup(saved, creatorId);
+
+        return GroupDTO.fromGroup(result, creatorId);
     }
 
     public List<GroupDTO> getMyGroups(Long userId) {

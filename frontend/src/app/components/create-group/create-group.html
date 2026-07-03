@@ -1,0 +1,55 @@
+<div class="modal-overlay" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Nova grupa</h3>
+      <span class="modal-close" (click)="close()">✕</span>
+    </div>
+
+    <div class="modal-body">
+      <div class="group-avatar-upload">
+        <div class="avatar-preview" (click)="fileInput.click()">
+          <img *ngIf="picture" [src]="picture" alt="Slika grupe" />
+          <span *ngIf="!picture">📷</span>
+          <div class="avatar-overlay">Promeni</div>
+        </div>
+        <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+      </div>
+
+      <div class="form-group">
+        <label>Naziv grupe *</label>
+        <input type="text" [(ngModel)]="name" placeholder="Unesite naziv grupe" />
+      </div>
+
+      <div class="form-group">
+        <label>Opis (opciono)</label>
+        <input type="text" [(ngModel)]="description" placeholder="Kratki opis grupe" />
+      </div>
+
+      <div class="form-group">
+        <label>Dodaj članove</label>
+        <input type="text" [(ngModel)]="memberSearch" (input)="onMemberSearch()" placeholder="Pretraži korisnike..." />
+      </div>
+
+      <div class="member-search-results" *ngIf="searchResults.length > 0">
+        <div class="member-result" *ngFor="let user of searchResults" (click)="addMember(user)">
+          <div class="avatar small">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+          <span>{{ user.firstName }} {{ user.lastName }}</span>
+          <span class="add-icon">+</span>
+        </div>
+      </div>
+
+      <div class="selected-members" *ngIf="selectedMembers.length > 0">
+        <div class="selected-member" *ngFor="let user of selectedMembers">
+          <div class="avatar small">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+          <span>{{ user.firstName }} {{ user.lastName }}</span>
+          <span class="remove-icon" (click)="removeMember(user)">✕</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="close()">Odustani</button>
+      <button class="create-btn" (click)="create()" [disabled]="!name.trim()">Kreiraj grupu</button>
+    </div>
+  </div>
+</div>
