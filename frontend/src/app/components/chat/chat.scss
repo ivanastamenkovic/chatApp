@@ -18,6 +18,7 @@
   border-right: 1px solid #ddd;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   height: 100vh;
   overflow: hidden;
 }
@@ -286,6 +287,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -294,6 +296,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
   overflow: hidden;
 }
 
