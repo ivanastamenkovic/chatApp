@@ -1,0 +1,40 @@
+import { User } from './user.model';
+
+export type GroupRole = 'ADMIN' | 'MEMBER';
+
+export interface GroupMember {
+  userId: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  profilePicture: string | null;
+  role: GroupRole;
+}
+
+export interface Group {
+  id: number;
+  name: string;
+  description: string | null;
+  picture: string | null;
+  inviteCode: string | null;
+  createdAt: string;
+  lastMessageAt: string | null;
+  members: GroupMember[];
+  myRole: GroupRole;
+}
+
+export interface GroupMessage {
+  id: number;
+  content: string;
+  sentAt: string;
+  sender: User | null;
+  system: boolean;
+  starred: boolean;
+  forwarded: boolean;
+  replyTo: {
+    id: number;
+    content: string;
+    senderFirstName: string;
+    senderLastName: string;
+  } | null;
+}

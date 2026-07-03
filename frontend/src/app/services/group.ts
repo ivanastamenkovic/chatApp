@@ -1,0 +1,70 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Group, GroupMessage } from '../models/group.model';
+
+@Injectable({ providedIn: 'root' })
+export class GroupService {
+  private apiUrl = 'http://localhost:8080/api/groups';
+
+  constructor(private http: HttpClient) {}
+
+  getMyGroups(): Observable<Group[]> {
+    return this.http.get<Group[]>(this.apiUrl);
+  }
+
+  getGroup(groupId: number): Observable<Group> {
+    return this.http.get<Group>(`${this.apiUrl}/${groupId}`);
+  }
+
+  createGroup(data: {
+    name: string;
+    description: string;
+    picture: string;
+    memberIds: number[];
+  }): Observable<Group> {
+    return this.http.post<Group>(this.apiUrl, data);
+  }
+
+  updateGroup(groupId: number, data: {
+    name?: string;
+    description?: string;
+    picture?: string;
+  }): Observable<Group> {
+    return this.http.put<Group>(`${this.apiUrl}/${groupId}`, data);
+  }
+
+  getMessages(groupId: number): Observable<GroupMessage[]> {
+    return this.http.get<GroupMessage[]>(`${this.apiUrl}/${groupId}/messages`);
+  }
+
+  sendMessage(groupId: number, content: string, replyToId?: number): Observable<GroupMessage> {
+    const params = replyToId ? `?replyToId=${replyToId}` : '';
+    return this.http.post<GroupMessage>(
+      `${this.apiUrl}/${groupId}/messages${params}`,
+      content,
+      { headers: { 'Content-Type': 'text/plain' } }
+    );
+  }
+
+  addMember(groupId: number, memberId: number): Observable<Group> {
+    return this.http.post<Group>(`${this.apiUrl}/${groupId}/members/${memberId}`, {});
+  }
+
+  removeMember(groupId: number, memberId: number): Observable<Group> {
+    return this.http.delete<Group>(`${this.apiUrl}/${groupId}/members/${memberId}`);
+  }
+
+  setAdmin(groupId: number, memberId: number, makeAdmin: boolean): Observable<Group> {
+    return this.http.put<Group>(
+      `${this.apiUrl}/${groupId}/members/${memberId}/role?makeAdmin=${makeAdmin}`, {});
+  }
+
+  regenerateInviteCode(groupId: number): Observable<Group> {
+    return this.http.post<Group>(`${this.apiUrl}/${groupId}/invite/regenerate`, {});
+  }
+
+  joinByCode(code: string): Observable<Group> {
+    return this.http.post<Group>(`${this.apiUrl}/join/${code}`, {});
+  }
+}
