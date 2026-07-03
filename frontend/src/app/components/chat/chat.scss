@@ -32,6 +32,21 @@
   flex-shrink: 0;
 
   h2 { margin: 0; font-size: 1.2rem; }
+
+  .new-group-btn {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    &:hover { background: rgba(255,255,255,0.3); }
+  }
 }
 
 .search-box {
@@ -94,6 +109,17 @@
 .filter-separator {
   font-size: 0.78rem;
   color: #ccc;
+}
+
+.list-section-label {
+  padding: 10px 1rem 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #999;
+  background: #fafafa;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .date-picker-wrapper {

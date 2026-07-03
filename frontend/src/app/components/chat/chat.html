@@ -4,6 +4,7 @@
   <div class="sidebar">
     <div class="sidebar-header">
       <h2>SitApp</h2>
+      <button class="new-group-btn" (click)="openCreateGroupModal()" title="Nova grupa">＋</button>
     </div>
 
     <div class="search-box">
@@ -51,6 +52,9 @@
 
     <!-- lista razgovora -->
     <div class="conversation-list" *ngIf="searchResults.length === 0">
+      <div class="list-section-label" *ngIf="searchResults.length === 0 && conversations.length > 0">
+        Razgovori
+      </div>
       <div
         class="conversation-item"
         *ngFor="let conv of filteredConversations"
@@ -79,6 +83,28 @@
       </p>
     </div>
 
+    <div class="conversation-list" *ngIf="searchResults.length === 0 && groups.length > 0">
+      <div class="list-section-label" *ngIf="searchResults.length === 0 && groups.length > 0">
+        Grupe
+      </div>
+      <div
+        class="conversation-item"
+        *ngFor="let group of groups"
+        [class.active]="activeGroup?.id === group.id"
+        (click)="openGroup(group)">
+        <div class="avatar">
+          <img *ngIf="group.picture"
+               [src]="group.picture"
+               style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+          <span *ngIf="!group.picture">{{ group.name[0] }}</span>
+        </div>
+        <div class="info">
+          <p class="name">{{ group.name }}</p>
+          <p class="last-message">{{ group.members.length }} članova</p>
+        </div>
+      </div>
+    </div>
+
     <div class="sidebar-footer">
       <div class="profile-toggle" (click)="toggleProfileMenu()">
         <div class="avatar">
@@ -103,7 +129,13 @@
 
   <!-- DESNA STRANA - poruke -->
   <div class="chat-window">
-    <div *ngIf="!activeConversation" class="no-conversation">
+    <app-group-chat
+      *ngIf="activeGroup"
+      [activeGroup]="activeGroup"
+      (groupUpdated)="onGroupUpdated($event)">
+    </app-group-chat>
+
+    <div *ngIf="!activeConversation && !activeGroup" class="no-conversation">
       <p>Izaberite razgovor da započnete ćaskanje</p>
     </div>
 
@@ -246,5 +278,11 @@
       </div>
     </div>
   </div>
+
+  <app-create-group
+    *ngIf="showCreateGroupModal"
+    (created)="onGroupCreated($event)"
+    (closed)="showCreateGroupModal = false">
+  </app-create-group>
 
 </div>

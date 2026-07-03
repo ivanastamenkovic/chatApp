@@ -10,11 +10,15 @@ import { AuthService } from '../../services/auth';
 import { Conversation } from '../../models/conversation.model';
 import { Message } from '../../models/message.model';
 import { User } from '../../models/user.model';
+import { GroupService } from '../../services/group';
+import { Group } from '../../models/group.model';
+import { CreateGroup } from '../create-group/create-group';
+import { GroupChat } from '../group-chat/group-chat';
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CreateGroup, GroupChat],
   templateUrl: './chat.html',
   styleUrl: './chat.scss'
 })
@@ -54,12 +58,17 @@ export class Chat implements OnInit {
   forwardMessage: Message | null = null;
   forwardSearch = '';
 
+  groups: Group[] = [];
+  activeGroup: Group | null = null;
+  showCreateGroupModal = false;
+
   constructor(
     private conversationService: ConversationService,
     private messageService: MessageService,
     private userService: UserService,
     private authService: AuthService,
     private reactionService: ReactionService,
+    private groupService: GroupService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -83,6 +92,8 @@ export class Chat implements OnInit {
     });
 
     this.loadConversations();
+
+    this.loadGroups();
   }
 
   openPicker(msgId: number): void {
@@ -101,6 +112,16 @@ export class Chat implements OnInit {
     this.conversationService.getMyConversations().subscribe({
       next: (data) => {
         this.conversations = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  loadGroups(): void {
+    this.groupService.getMyGroups().subscribe({
+      next: (data) => {
+        this.groups = data;
         this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
@@ -175,6 +196,7 @@ export class Chat implements OnInit {
   }
 
   openConversation(conversation: Conversation): void {
+    this.activeGroup = null;
     if (this.activeConversation && this.activeConversation.id !== conversation.id) {
       this.messageService.markAsRead(this.activeConversation.id).subscribe();
     }
@@ -190,6 +212,12 @@ export class Chat implements OnInit {
       },
       error: (err) => console.error(err)
     });
+  }
+
+  openGroup(group: Group): void {
+    this.activeConversation = null;
+    this.activeGroup = group;
+    this.openPickerId = null;
   }
 
   setReply(msg: Message): void {
@@ -323,6 +351,23 @@ export class Chat implements OnInit {
       },
       error: (err) => console.error(err)
     });
+  }
+
+  openCreateGroupModal(): void {
+    this.showCreateGroupModal = true;
+  }
+
+  onGroupCreated(group: Group): void {
+    this.showCreateGroupModal = false;
+    this.loadGroups();
+    this.openGroup(group);
+  }
+
+  onGroupUpdated(group: Group): void {
+    this.activeGroup = group;
+    const idx = this.groups.findIndex(g => g.id === group.id);
+    if (idx !== -1) this.groups[idx] = group;
+    this.cdr.detectChanges();
   }
 
   logout(): void {

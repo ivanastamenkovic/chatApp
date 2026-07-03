@@ -3,6 +3,7 @@ package rs.ac.uns.ftn.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.backend.dto.GroupDTO;
 import rs.ac.uns.ftn.backend.dto.GroupMessageDTO;
 import rs.ac.uns.ftn.backend.model.*;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class GroupService {
 
     private final GroupRepository groupRepository;
