@@ -156,6 +156,9 @@
             <div class="star-row" (click)="setReply(msg)">
               <span class="star-label">↩ Odgovori</span>
             </div>
+            <div class="star-row" (click)="openForwardModal(msg)">
+              <span class="star-label">↪ Prosleđi</span>
+            </div>
           </div>
 
           <div class="reply-bubble" *ngIf="msg.replyTo">
@@ -205,5 +208,43 @@
           <button (click)="sendMessage()">Pošalji</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="forward-overlay" *ngIf="forwardModalOpen" (click)="closeForwardModal()">
+    <div class="forward-modal" (click)="$event.stopPropagation()">
+      <div class="forward-header">
+        <h3>Prosleđivanje poruke</h3>
+        <span class="forward-close" (click)="closeForwardModal()">✕</span>
+      </div>
+      <div class="forward-search">
+        <input
+          type="text"
+          placeholder="Pretraži razgovore..."
+          [(ngModel)]="forwardSearch" />
+      </div>
+      <div class="forward-list">
+        <div
+          class="forward-item"
+          *ngFor="let conv of filteredForwardConversations"
+          (click)="forwardTo(conv)">
+          <div class="avatar">
+            <img *ngIf="getOtherUser(conv).profilePicture"
+                 [src]="getOtherUser(conv).profilePicture"
+                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+            <span *ngIf="!getOtherUser(conv).profilePicture">
+            {{ getOtherUser(conv).firstName[0] }}{{ getOtherUser(conv).lastName[0] }}
+          </span>
+          </div>
+          <div class="info">
+            <p class="name">{{ getOtherUser(conv).firstName }} {{ getOtherUser(conv).lastName }}</p>
+          </div>
+        </div>
+        <p class="empty-state" *ngIf="filteredForwardConversations.length === 0">
+          Nema razgovora.
+        </p>
+      </div>
+    </div>
+  </div>
 
 </div>

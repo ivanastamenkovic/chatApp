@@ -50,6 +50,10 @@ export class Chat implements OnInit {
 
   replyingTo: Message | null = null;
 
+  forwardModalOpen = false;
+  forwardMessage: Message | null = null;
+  forwardSearch = '';
+
   constructor(
     private conversationService: ConversationService,
     private messageService: MessageService,
@@ -283,6 +287,39 @@ export class Chat implements OnInit {
         this.loadConversations();
         this.openConversation(conversation);
         this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  get filteredForwardConversations(): Conversation[] {
+    if (!this.forwardSearch.trim()) return this.conversations;
+    const q = this.forwardSearch.toLowerCase();
+    return this.conversations.filter(conv => {
+      const other = this.getOtherUser(conv);
+      return `${other.firstName} ${other.lastName}`.toLowerCase().includes(q);
+    });
+  }
+
+  openForwardModal(msg: Message): void {
+    this.forwardMessage = msg;
+    this.forwardModalOpen = true;
+    this.forwardSearch = '';
+    this.openPickerId = null;
+  }
+
+  closeForwardModal(): void {
+    this.forwardModalOpen = false;
+    this.forwardMessage = null;
+    this.forwardSearch = '';
+  }
+
+  forwardTo(conv: Conversation): void {
+    if (!this.forwardMessage) return;
+    this.messageService.sendMessage(conv.id, this.forwardMessage.content).subscribe({
+      next: () => {
+        this.closeForwardModal();
+        this.loadConversations();
       },
       error: (err) => console.error(err)
     });
