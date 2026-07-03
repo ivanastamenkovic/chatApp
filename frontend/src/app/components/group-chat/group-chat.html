@@ -37,7 +37,7 @@
 
     <!-- MESSAGES -->
     <div class="messages-container">
-      <div *ngFor="let msg of filteredMessages">
+      <ng-container *ngFor="let msg of filteredMessages">
 
         <!-- sistemska poruka -->
         <div class="system-message" *ngIf="msg.system">
@@ -75,7 +75,7 @@
             <span class="time">{{ msg.sentAt | date:'HH:mm' }}</span>
           </div>
         </div>
-      </div>
+    </ng-container>
 
       <p class="empty-state" *ngIf="messages.length === 0">
         Još uvek nema poruka u ovoj grupi. Pošaljite prvu poruku!
