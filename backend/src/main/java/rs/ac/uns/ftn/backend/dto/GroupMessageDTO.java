@@ -1,0 +1,40 @@
+package rs.ac.uns.ftn.backend.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+import rs.ac.uns.ftn.backend.model.GroupMessage;
+import java.time.LocalDateTime;
+
+@Getter @Setter
+public class GroupMessageDTO {
+    private Long id;
+    private String content;
+    private LocalDateTime sentAt;
+    private UserDTO sender;
+    private boolean system;
+    private boolean starred;
+    private boolean forwarded;
+    private ReplyDTO replyTo;
+
+    public static GroupMessageDTO fromMessage(GroupMessage msg) {
+        GroupMessageDTO dto = new GroupMessageDTO();
+        dto.setId(msg.getId());
+        dto.setContent(msg.getContent());
+        dto.setSentAt(msg.getSentAt());
+        dto.setSystem(msg.isSystem());
+        dto.setStarred(msg.isStarred());
+        dto.setForwarded(msg.isForwarded());
+        if (msg.getSender() != null) {
+            dto.setSender(UserDTO.fromUserMinimal(msg.getSender()));
+        }
+        if (msg.getReplyTo() != null) {
+            dto.setReplyTo(new ReplyDTO(
+                    msg.getReplyTo().getId(),
+                    msg.getReplyTo().getContent(),
+                    msg.getReplyTo().getSender().getFirstName(),
+                    msg.getReplyTo().getSender().getLastName()
+            ));
+        }
+        return dto;
+    }
+}
