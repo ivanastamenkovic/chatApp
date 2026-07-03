@@ -37,4 +37,11 @@ export interface GroupMessage {
     senderFirstName: string;
     senderLastName: string;
   } | null;
+  groupId?: number;
+  groupName?: string;
+}
+
+export interface GroupMessageWithContext extends GroupMessage {
+  groupId: number;
+  groupName: string;
 }

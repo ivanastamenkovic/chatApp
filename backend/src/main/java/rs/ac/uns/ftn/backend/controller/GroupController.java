@@ -72,6 +72,21 @@ public class GroupController {
         return ResponseEntity.ok(groupService.sendMessage(groupId, user.getId(), content, replyToId));
     }
 
+    @PutMapping("/messages/{messageId}/star")
+    public ResponseEntity<GroupMessageDTO> toggleStar(
+            @PathVariable Long messageId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = getUser(userDetails);
+        return ResponseEntity.ok(groupService.toggleStar(messageId, user.getId()));
+    }
+
+    @GetMapping("/messages/starred")
+    public ResponseEntity<List<GroupMessageDTO>> getStarredMessages(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = getUser(userDetails);
+        return ResponseEntity.ok(groupService.getStarredMessages(user.getId()));
+    }
+
     @PostMapping("/{groupId}/members/{memberId}")
     public ResponseEntity<GroupDTO> addMember(
             @PathVariable Long groupId,

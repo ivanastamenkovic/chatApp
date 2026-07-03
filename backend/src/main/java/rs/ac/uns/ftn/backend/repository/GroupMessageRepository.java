@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface GroupMessageRepository extends JpaRepository<GroupMessage, Long> {
     List<GroupMessage> findByGroupIdOrderBySentAtAsc(Long groupId);
+    List<GroupMessage> findByStarredTrueAndGroup_Members_UserId(Long userId);
 }

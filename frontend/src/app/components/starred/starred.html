@@ -4,18 +4,36 @@
     <h1>⭐ Sačuvane poruke</h1>
   </div>
 
-  <div class="empty-state" *ngIf="messages.length === 0">
+  <div class="empty-state" *ngIf="messages.length === 0 && groupMessages.length === 0">
     Nemate sačuvanih poruka.
   </div>
 
-  <div class="starred-list">
-    <div class="starred-item" *ngFor="let msg of messages">
-      <div class="starred-meta">
-        <span class="sender">{{ msg.sender.firstName }} {{ msg.sender.lastName }}</span>
-        <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
-        <a class="go-to-conv" [routerLink]="['/chat']">Idi na razgovor</a>
+  <div class="starred-section" *ngIf="messages.length > 0">
+    <h2 class="section-title">Iz razgovora</h2>
+    <div class="starred-list">
+      <div class="starred-item" *ngFor="let msg of messages">
+        <div class="starred-meta">
+          <span class="sender">{{ msg.sender.firstName }} {{ msg.sender.lastName }}</span>
+          <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          <a class="go-to-conv" [routerLink]="['/chat']">Idi na razgovor</a>
+        </div>
+        <p class="starred-content">{{ msg.content }}</p>
       </div>
-      <p class="starred-content">{{ msg.content }}</p>
+    </div>
+  </div>
+
+  <div class="starred-section" *ngIf="groupMessages.length > 0">
+    <h2 class="section-title">Iz grupa</h2>
+    <div class="starred-list">
+      <div class="starred-item" *ngFor="let msg of groupMessages">
+        <div class="starred-meta">
+          <span class="sender">{{ msg.sender?.firstName }} {{ msg.sender?.lastName }}</span>
+          <span class="group-name">u grupi "{{ msg.groupName }}"</span>
+          <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
+          <a class="go-to-conv" [routerLink]="['/chat']">Idi na razgovor</a>
+        </div>
+        <p class="starred-content">{{ msg.content }}</p>
+      </div>
     </div>
   </div>
 </div>

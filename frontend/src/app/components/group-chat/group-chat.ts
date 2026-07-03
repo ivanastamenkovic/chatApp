@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { GroupService } from '../../services/group';
 import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
@@ -10,7 +11,7 @@ import { User } from '../../models/user.model';
 @Component({
   selector: 'app-group-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './group-chat.html',
   styleUrl: './group-chat.scss'
 })
@@ -130,6 +131,17 @@ export class GroupChat implements OnChanges {
   forward(msg: GroupMessage): void {
     this.openPickerId = null;
     this.forwardRequested.emit(msg);
+  }
+
+  toggleStar(msg: GroupMessage): void {
+    this.groupService.toggleStar(msg.id).subscribe({
+      next: (updated) => {
+        msg.starred = updated.starred;
+        this.openPickerId = null;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
   }
 
   toggleMessageSearch(): void {

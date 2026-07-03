@@ -31,6 +31,7 @@
         </div>
 
         <button class="action-btn" (click)="toggleMessageSearch()" [class.active]="messageSearchOpen">🔍</button>
+        <button class="action-btn" routerLink="/starred">⭐</button>
         <button class="action-btn" (click)="toggleGroupInfo()" [class.active]="groupInfoOpen">⚙️</button>
       </div>
     </div>
@@ -52,6 +53,9 @@
           (click)="$event.stopPropagation()">
 
           <div class="emoji-picker" [style.display]="openPickerId === msg.id ? 'flex' : 'none'">
+            <div class="star-row" (click)="toggleStar(msg)">
+              <span class="star-label">{{ msg.starred ? '⭐ Ukloni iz sačuvanih' : '☆ Sačuvaj poruku' }}</span>
+            </div>
             <div class="star-row" (click)="setReply(msg)">
               <span class="star-label">↩ Odgovori</span>
             </div>

@@ -108,6 +108,30 @@ public class GroupService {
         return GroupMessageDTO.fromMessage(groupMessageRepository.save(message));
     }
 
+    public GroupMessageDTO toggleStar(Long messageId, Long userId) {
+        GroupMessage message = groupMessageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+
+        assertMember(message.getGroup(), userId);
+
+        message.setStarred(!message.isStarred());
+        return GroupMessageDTO.fromMessage(groupMessageRepository.save(message));
+    }
+
+    public List<GroupMessageDTO> getStarredMessages(Long userId) {
+        return groupMessageRepository.findByStarredTrueAndGroup_Members_UserId(userId).stream()
+                .map(GroupMessageDTO::fromMessage)
+                .collect(Collectors.toList());
+    }
+
+    private void assertMember(Group group, Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        if (!groupMemberRepository.existsByGroupAndUser(group, user)) {
+            throw new RuntimeException("Niste član ove grupe.");
+        }
+    }
+
     public GroupDTO addMember(Long groupId, Long adminId, Long newMemberId) {
         Group group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));

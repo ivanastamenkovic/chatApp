@@ -15,6 +15,8 @@ public class GroupMessageDTO {
     private boolean starred;
     private boolean forwarded;
     private ReplyDTO replyTo;
+    private Long groupId;
+    private String groupName;
 
     public static GroupMessageDTO fromMessage(GroupMessage msg) {
         GroupMessageDTO dto = new GroupMessageDTO();
@@ -23,6 +25,10 @@ public class GroupMessageDTO {
         dto.setSentAt(msg.getSentAt());
         dto.setSystem(msg.isSystem());
         dto.setStarred(msg.isStarred());
+        if (msg.getGroup() != null) {
+            dto.setGroupId(msg.getGroup().getId());
+            dto.setGroupName(msg.getGroup().getName());
+        }
         dto.setForwarded(msg.isForwarded());
         if (msg.getSender() != null) {
             dto.setSender(UserDTO.fromUserMinimal(msg.getSender()));

@@ -47,6 +47,14 @@ export class GroupService {
     );
   }
 
+  toggleStar(messageId: number): Observable<GroupMessage> {
+    return this.http.put<GroupMessage>(`${this.apiUrl}/messages/${messageId}/star`, {});
+  }
+
+  getStarredMessages(): Observable<GroupMessage[]> {
+    return this.http.get<GroupMessage[]>(`${this.apiUrl}/messages/starred`);
+  }
+
   addMember(groupId: number, memberId: number): Observable<Group> {
     return this.http.post<Group>(`${this.apiUrl}/${groupId}/members/${memberId}`, {});
   }
