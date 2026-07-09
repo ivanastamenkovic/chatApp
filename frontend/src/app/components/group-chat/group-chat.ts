@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { GroupService } from '../../services/group';
+import { GroupReactionService } from '../../services/group-reaction';
 import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
 import { Group, GroupMessage, GroupMember } from '../../models/group.model';
@@ -18,7 +19,6 @@ import { User } from '../../models/user.model';
 export class GroupChat implements OnChanges {
   @Input() activeGroup: Group | null = null;
 
-  // roditelj (shell) treba da osluškuje ove evente da bi osvežio listu grupa u sidebar-u
   @Output() groupUpdated = new EventEmitter<Group>();
   @Output() groupLeft = new EventEmitter<void>();
   @Output() forwardRequested = new EventEmitter<GroupMessage>();
@@ -32,6 +32,8 @@ export class GroupChat implements OnChanges {
   openPickerId: number | null = null;
   replyingTo: GroupMessage | null = null;
 
+  availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+
   groupInfoOpen = false;
   editName = '';
   editDescription = '';
@@ -44,6 +46,7 @@ export class GroupChat implements OnChanges {
 
   constructor(
     private groupService: GroupService,
+    private groupReactionService: GroupReactionService,
     private userService: UserService,
     private authService: AuthService,
     private cdr: ChangeDetectorRef
@@ -128,6 +131,17 @@ export class GroupChat implements OnChanges {
     });
   }
 
+  react(msg: GroupMessage, emoji: string): void {
+    this.groupReactionService.toggleReaction(msg.id, emoji).subscribe({
+      next: (reactions) => {
+        msg.reactions = reactions;
+        this.openPickerId = null;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
   forward(msg: GroupMessage): void {
     this.openPickerId = null;
     this.forwardRequested.emit(msg);
@@ -157,8 +171,6 @@ export class GroupChat implements OnChanges {
   onMessageSearch(): void {
     this.cdr.detectChanges();
   }
-
-  // ---- GROUP INFO PANEL ----
 
   toggleGroupInfo(): void {
     this.groupInfoOpen = !this.groupInfoOpen;

@@ -1,4 +1,3 @@
-
 package rs.ac.uns.ftn.backend.service;
 
 import lombok.RequiredArgsConstructor;
@@ -6,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.backend.dto.GroupDTO;
 import rs.ac.uns.ftn.backend.dto.GroupMessageDTO;
+import rs.ac.uns.ftn.backend.dto.ReactionDTO;
 import rs.ac.uns.ftn.backend.model.*;
 import rs.ac.uns.ftn.backend.repository.*;
 
@@ -22,6 +22,7 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
     private final GroupMessageRepository groupMessageRepository;
+    private final GroupReactionRepository groupReactionRepository;
     private final UserRepository userRepository;
 
     public GroupDTO createGroup(Long creatorId, String name, String description,
@@ -78,9 +79,23 @@ public class GroupService {
         return GroupDTO.fromGroup(group, userId);
     }
 
-    public List<GroupMessageDTO> getMessages(Long groupId) {
+    public List<GroupMessageDTO> getMessages(Long groupId, Long userId) {
         return groupMessageRepository.findByGroupIdOrderBySentAtAsc(groupId).stream()
-                .map(GroupMessageDTO::fromMessage)
+                .map(msg -> GroupMessageDTO.fromMessage(msg, getReactionDTOs(msg.getId(), userId)))
+                .collect(Collectors.toList());
+    }
+
+    private List<ReactionDTO> getReactionDTOs(Long messageId, Long userId) {
+        List<GroupReaction> reactions = groupReactionRepository.findByMessageId(messageId);
+
+        return reactions.stream()
+                .collect(Collectors.groupingBy(GroupReaction::getEmoji))
+                .entrySet().stream()
+                .map(e -> new ReactionDTO(
+                        e.getKey(),
+                        e.getValue().size(),
+                        e.getValue().stream().anyMatch(r -> r.getUser().getId().equals(userId))
+                ))
                 .collect(Collectors.toList());
     }
 
@@ -171,7 +186,7 @@ public class GroupService {
 
         groupMemberRepository.findByGroupAndUser(group, memberToRemove)
                 .ifPresent(groupMemberRepository::delete);
-                groupMemberRepository.flush();
+        groupMemberRepository.flush();
 
         sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
                 + " je uklonio/la " + memberToRemove.getFirstName() + " " + memberToRemove.getLastName());

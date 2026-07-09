@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import rs.ac.uns.ftn.backend.model.GroupMessage;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter @Setter
 public class GroupMessageDTO {
@@ -17,6 +18,7 @@ public class GroupMessageDTO {
     private ReplyDTO replyTo;
     private Long groupId;
     private String groupName;
+    private List<ReactionDTO> reactions;
 
     public static GroupMessageDTO fromMessage(GroupMessage msg) {
         GroupMessageDTO dto = new GroupMessageDTO();
@@ -41,6 +43,12 @@ public class GroupMessageDTO {
                     msg.getReplyTo().getSender().getLastName()
             ));
         }
+        return dto;
+    }
+
+    public static GroupMessageDTO fromMessage(GroupMessage msg, List<ReactionDTO> reactions) {
+        GroupMessageDTO dto = fromMessage(msg);
+        dto.setReactions(reactions);
         return dto;
     }
 }

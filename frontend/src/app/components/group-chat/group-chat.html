@@ -1,6 +1,6 @@
 <div class="group-chat-root" (click)="closePicker()">
 
-<div *ngIf="!activeGroup" class="no-conversation">
+  <div *ngIf="!activeGroup" class="no-conversation">
     <p>Izaberite grupu da započnete razgovor</p>
   </div>
 
@@ -53,6 +53,9 @@
           (click)="$event.stopPropagation()">
 
           <div class="emoji-picker" [style.display]="openPickerId === msg.id ? 'flex' : 'none'">
+            <div class="emoji-row">
+              <span *ngFor="let e of availableEmojis" (click)="react(msg, e)">{{ e }}</span>
+            </div>
             <div class="star-row" (click)="toggleStar(msg)">
               <span class="star-label">{{ msg.starred ? '⭐ Ukloni iz sačuvanih' : '☆ Sačuvaj poruku' }}</span>
             </div>
@@ -75,11 +78,21 @@
 
           <p class="content" (click)="openPicker(msg.id); $event.stopPropagation()">{{ msg.content }}</p>
 
+          <div class="reactions" *ngIf="msg.reactions && msg.reactions.length > 0">
+            <span
+              class="reaction"
+              *ngFor="let r of msg.reactions"
+              [class.reacted]="r.reactedByMe"
+              (click)="react(msg, r.emoji)">
+              {{ r.emoji }} {{ r.count }}
+            </span>
+          </div>
+
           <div class="message-meta">
             <span class="time">{{ msg.sentAt | date:'HH:mm' }}</span>
           </div>
         </div>
-    </ng-container>
+      </ng-container>
 
       <p class="empty-state" *ngIf="messages.length === 0">
         Još uvek nema poruka u ovoj grupi. Pošaljite prvu poruku!

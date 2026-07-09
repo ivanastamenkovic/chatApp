@@ -58,8 +58,11 @@ public class GroupController {
     }
 
     @GetMapping("/{groupId}/messages")
-    public ResponseEntity<List<GroupMessageDTO>> getMessages(@PathVariable Long groupId) {
-        return ResponseEntity.ok(groupService.getMessages(groupId));
+    public ResponseEntity<List<GroupMessageDTO>> getMessages(
+            @PathVariable Long groupId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = getUser(userDetails);
+        return ResponseEntity.ok(groupService.getMessages(groupId, user.getId()));
     }
 
     @PostMapping("/{groupId}/messages")

@@ -1,4 +1,5 @@
 import { User } from './user.model';
+import { Reaction } from './message.model';
 
 export type GroupRole = 'ADMIN' | 'MEMBER';
 
@@ -31,6 +32,7 @@ export interface GroupMessage {
   system: boolean;
   starred: boolean;
   forwarded: boolean;
+  reactions: Reaction[];
   replyTo: {
     id: number;
     content: string;
