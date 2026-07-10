@@ -8,6 +8,9 @@ import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
 import { Group, GroupMessage, GroupMember } from '../../models/group.model';
 import { User } from '../../models/user.model';
+import { ConversationService } from '../../services/conversation';
+import { MessageService } from '../../services/message';
+import { Conversation } from '../../models/conversation.model';
 
 @Component({
   selector: 'app-group-chat',
@@ -34,6 +37,12 @@ export class GroupChat implements OnChanges {
 
   availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 
+  forwardModalOpen = false;
+  forwardMessage: GroupMessage | null = null;
+  forwardSearch = '';
+  forwardConversations: Conversation[] = [];
+  forwardGroups: Group[] = [];
+
   groupInfoOpen = false;
   editName = '';
   editDescription = '';
@@ -49,6 +58,8 @@ export class GroupChat implements OnChanges {
     private groupReactionService: GroupReactionService,
     private userService: UserService,
     private authService: AuthService,
+    private conversationService: ConversationService,
+    private messageService: MessageService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -144,7 +155,89 @@ export class GroupChat implements OnChanges {
 
   forward(msg: GroupMessage): void {
     this.openPickerId = null;
-    this.forwardRequested.emit(msg);
+    this.openForwardModal(msg);
+  }
+
+  openForwardModal(msg: GroupMessage): void {
+    this.forwardMessage = msg;
+    this.forwardModalOpen = true;
+    this.forwardSearch = '';
+    this.loadForwardTargets();
+  }
+
+  closeForwardModal(): void {
+    this.forwardModalOpen = false;
+    this.forwardMessage = null;
+    this.forwardSearch = '';
+    this.cdr.detectChanges();
+  }
+
+  private loadForwardTargets(): void {
+    this.conversationService.getMyConversations().subscribe({
+      next: (data) => {
+        this.forwardConversations = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
+
+    this.groupService.getMyGroups().subscribe({
+      next: (data) => {
+        this.forwardGroups = data.filter(g => g.id !== this.activeGroup?.id);
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  getOtherUser(conv: Conversation): User {
+    return conv.user1.username === this.currentUsername ? conv.user2 : conv.user1;
+  }
+
+  get filteredForwardItems(): { type: 'conversation' | 'group'; id: number; name: string; picture: string; initials: string }[] {
+    const convItems = this.forwardConversations.map(conv => {
+      const other = this.getOtherUser(conv);
+      return {
+        type: 'conversation' as const,
+        id: conv.id,
+        name: `${other.firstName} ${other.lastName}`,
+        picture: other.profilePicture || '',
+        initials: `${other.firstName[0] ?? ''}${other.lastName[0] ?? ''}`.toUpperCase()
+      };
+    });
+
+    const groupItems = this.forwardGroups.map(group => ({
+      type: 'group' as const,
+      id: group.id,
+      name: group.name,
+      picture: group.picture || '',
+      initials: group.name[0]?.toUpperCase() ?? ''
+    }));
+
+    const all = [...convItems, ...groupItems];
+    const q = this.forwardSearch.toLowerCase().trim();
+    if (!q) return all;
+    return all.filter(item => item.name.toLowerCase().includes(q));
+  }
+
+  forwardToItem(item: { type: 'conversation' | 'group'; id: number }): void {
+    if (!this.forwardMessage) return;
+    const content = this.forwardMessage.content;
+
+    if (item.type === 'conversation') {
+      this.messageService.sendMessage(item.id, content).subscribe({
+        next: () => this.closeForwardModal(),
+        error: (err: any) => console.error(err)
+      });
+    } else {
+      this.groupService.sendMessage(item.id, content).subscribe({
+        next: () => {
+          if (item.id === this.activeGroup?.id) this.loadMessages();
+          this.closeForwardModal();
+        },
+        error: (err: any) => console.error(err)
+      });
+    }
   }
 
   toggleStar(msg: GroupMessage): void {

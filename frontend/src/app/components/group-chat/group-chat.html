@@ -201,4 +201,39 @@
     </div>
   </div>
 
+  <div class="forward-overlay" *ngIf="forwardModalOpen" (click)="closeForwardModal()">
+    <div class="forward-modal" (click)="$event.stopPropagation()">
+      <div class="forward-header">
+        <h3>Prosleđivanje poruke</h3>
+        <span class="forward-close" (click)="closeForwardModal()">✕</span>
+      </div>
+      <div class="forward-search">
+        <input
+          type="text"
+          placeholder="Pretraži korisnike i grupe..."
+          [(ngModel)]="forwardSearch" />
+      </div>
+      <div class="forward-list">
+        <div
+          class="forward-item"
+          *ngFor="let item of filteredForwardItems"
+          (click)="forwardToItem(item)">
+          <div class="avatar">
+            <img *ngIf="item.picture"
+                 [src]="item.picture"
+                 style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+            <span *ngIf="!item.picture">{{ item.initials }}</span>
+          </div>
+          <div class="info">
+            <p class="name">{{ item.name }}</p>
+            <p class="username" *ngIf="item.type === 'group'">Grupa</p>
+          </div>
+        </div>
+        <p class="empty-state" *ngIf="filteredForwardItems.length === 0">
+          Nema rezultata.
+        </p>
+      </div>
+    </div>
+  </div>
+
 </div>
