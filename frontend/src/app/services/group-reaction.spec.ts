@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { GroupReactionService } from './group-reaction';
 
-import { GroupReaction } from './group-reaction';
-
-describe('GroupReaction', () => {
-  let service: GroupReaction;
+describe('GroupReactionService', () => {
+  let service: GroupReactionService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(GroupReaction);
+    service = TestBed.inject(GroupReactionService);
   });
 
   it('should be created', () => {

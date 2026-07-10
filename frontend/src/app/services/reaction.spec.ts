@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { ReactionService } from './reaction';
 
-import { Reaction } from './reaction';
-
-describe('Reaction', () => {
-  let service: Reaction;
+describe('ReactionService', () => {
+  let service: ReactionService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Reaction);
+    service = TestBed.inject(ReactionService);
   });
 
   it('should be created', () => {
