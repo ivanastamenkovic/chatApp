@@ -365,19 +365,13 @@ export class Chat implements OnInit {
     const content = this.forwardMessage.content;
 
     if (item.type === 'conversation') {
-      this.messageService.sendMessage(item.id, content).subscribe({
-        next: () => {
-          this.closeForwardModal();
-          this.loadConversations();
-        },
+      this.messageService.sendMessage(item.id, content, undefined, true).subscribe({
+        next: () => this.closeForwardModal(),
         error: (err: any) => console.error(err)
       });
     } else {
-      this.groupService.sendMessage(item.id, content).subscribe({
-        next: () => {
-          this.closeForwardModal();
-          this.loadGroups();
-        },
+      this.groupService.sendMessage(item.id, content, undefined, true).subscribe({
+        next: () => this.closeForwardModal(),
         error: (err: any) => console.error(err)
       });
     }

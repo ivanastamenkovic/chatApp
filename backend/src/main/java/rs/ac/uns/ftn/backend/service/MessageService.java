@@ -17,7 +17,7 @@ public class MessageService {
     private final UserRepository userRepository;
     private final ConversationService conversationService;
 
-    public Message sendMessage(Long senderId, Long conversationId, String content, Long replyToId) {
+    public Message sendMessage(Long senderId, Long conversationId, String content, Long replyToId, boolean forwarded) {
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
 
@@ -34,6 +34,7 @@ public class MessageService {
         message.setSentAt(LocalDateTime.now());
         message.setStatus(MessageStatus.SENT);
         message.setStarred(false);
+        message.setForwarded(forwarded);
 
         if (replyToId != null) {
             messageRepository.findById(replyToId).ifPresent(message::setReplyTo);

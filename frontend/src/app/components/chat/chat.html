@@ -199,6 +199,7 @@
             <span class="reply-text">{{ msg.replyTo.content }}</span>
           </div>
 
+          <p class="forwarded-label" *ngIf="msg.forwarded">↪ Prosleđeno</p>
           <p class="content" (click)="openPicker(msg.id); $event.stopPropagation()">{{ msg.content }}</p>
 
           <div class="reactions" *ngIf="msg.reactions && msg.reactions.length > 0">

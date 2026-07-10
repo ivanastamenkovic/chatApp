@@ -7,6 +7,7 @@ export interface Message {
   status: 'SENT' | 'DELIVERED' | 'READ';
   sender: User;
   starred: boolean;
+  forwarded: boolean;
   reactions: Reaction[];
   replyTo: ReplyTo | null;
 }

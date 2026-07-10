@@ -99,7 +99,7 @@ public class GroupService {
                 .collect(Collectors.toList());
     }
 
-    public GroupMessageDTO sendMessage(Long groupId, Long senderId, String content, Long replyToId) {
+    public GroupMessageDTO sendMessage(Long groupId, Long senderId, String content, Long replyToId, boolean forwarded) {
         Group group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
         User sender = userRepository.findById(senderId)
@@ -111,6 +111,7 @@ public class GroupService {
         message.setContent(content);
         message.setSentAt(LocalDateTime.now());
         message.setSystem(false);
+        message.setForwarded(forwarded);
 
         if (replyToId != null) {
             groupMessageRepository.findById(replyToId)

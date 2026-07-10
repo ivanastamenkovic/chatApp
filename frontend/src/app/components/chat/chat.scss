@@ -489,11 +489,19 @@
     }
   }
 
+  .forwarded-label {
+    margin: 0 0 2px 0;
+    font-size: 0.72rem;
+    font-style: italic;
+    color: #999;
+  }
+
   &.own-message {
     background: #4A70A9;
     align-self: flex-end;
 
     .content { color: #eee; }
+    .forwarded-label { color: rgba(255,255,255,0.7); }
     .time { color: #e8edf5; }
     .status-icon { color: rgba(255,255,255,0.6); }
     .status-icon.read { color: white; }

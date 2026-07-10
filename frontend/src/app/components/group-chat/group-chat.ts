@@ -226,7 +226,7 @@ export class GroupChat implements OnChanges {
     const content = this.forwardMessage.content;
 
     if (item.type === 'conversation') {
-      this.messageService.sendMessage(item.id, content).subscribe({
+      this.messageService.sendMessage(item.id, content, undefined, true).subscribe({
         next: () => {
           this.closeForwardModal();
           this.forwardCompleted.emit();
@@ -234,7 +234,7 @@ export class GroupChat implements OnChanges {
         error: (err: any) => console.error(err)
       });
     } else {
-      this.groupService.sendMessage(item.id, content).subscribe({
+      this.groupService.sendMessage(item.id, content, undefined, true).subscribe({
         next: () => {
           if (item.id === this.activeGroup?.id) this.loadMessages();
           this.closeForwardModal();

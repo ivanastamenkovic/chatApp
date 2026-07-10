@@ -19,6 +19,7 @@ public class MessageDTO {
     private String status;
     private UserDTO sender;
     private boolean starred;
+    private boolean forwarded;
     private List<ReactionDTO> reactions;
     private ReplyDTO replyTo;
 
@@ -30,6 +31,7 @@ public class MessageDTO {
         dto.setStatus(message.getStatus().name());
         dto.setSender(UserDTO.fromUserMinimal(message.getSender()));
         dto.setStarred(message.isStarred());
+        dto.setForwarded(message.isForwarded());
 
         Map<String, List<rs.ac.uns.ftn.backend.model.Reaction>> grouped =
                 message.getReactions().stream()

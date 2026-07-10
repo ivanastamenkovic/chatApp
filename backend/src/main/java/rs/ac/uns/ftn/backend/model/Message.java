@@ -47,4 +47,7 @@ public class Message {
     private Message replyTo;
 
     private boolean starred;
+
+    @Column(nullable = false)
+    private boolean forwarded = false;
 }

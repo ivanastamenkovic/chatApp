@@ -15,10 +15,13 @@ export class MessageService {
     return this.http.get<Message[]>(`${this.apiUrl}/${conversationId}`);
   }
 
-  sendMessage(conversationId: number, content: string, replyToId?: number): Observable<Message> {
-    const params = replyToId ? `?replyToId=${replyToId}` : '';
+  sendMessage(conversationId: number, content: string, replyToId?: number, forwarded = false): Observable<Message> {
+    const params = new URLSearchParams();
+    if (replyToId) params.set('replyToId', String(replyToId));
+    if (forwarded) params.set('forwarded', 'true');
+    const query = params.toString() ? `?${params.toString()}` : '';
     return this.http.post<Message>(
-      `${this.apiUrl}/send/${conversationId}${params}`,
+      `${this.apiUrl}/send/${conversationId}${query}`,
       content,
       { headers: { 'Content-Type': 'text/plain' } }
     );

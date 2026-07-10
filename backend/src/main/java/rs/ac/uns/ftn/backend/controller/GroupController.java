@@ -70,9 +70,10 @@ public class GroupController {
             @PathVariable Long groupId,
             @RequestBody String content,
             @RequestParam(required = false) Long replyToId,
+            @RequestParam(required = false, defaultValue = "false") boolean forwarded,
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = getUser(userDetails);
-        return ResponseEntity.ok(groupService.sendMessage(groupId, user.getId(), content, replyToId));
+        return ResponseEntity.ok(groupService.sendMessage(groupId, user.getId(), content, replyToId, forwarded));
     }
 
     @PutMapping("/messages/{messageId}/star")

@@ -36,5 +36,7 @@ public class GroupMessage {
     private GroupMessage replyTo;
 
     private boolean starred;
-    private boolean forwarded;
+
+    @Column(nullable = false)
+    private boolean forwarded = false;
 }
