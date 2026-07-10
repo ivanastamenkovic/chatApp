@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface GroupRepository extends JpaRepository<Group, Long> {
 
-    @Query("SELECT g FROM Group g JOIN g.members m WHERE m.user.id = :userId")
+    @Query("SELECT g FROM Group g JOIN g.members m WHERE m.user.id = :userId ORDER BY g.lastMessageAt DESC NULLS LAST")
     List<Group> findAllByMemberId(@Param("userId") Long userId);
 
     Optional<Group> findByInviteCode(String inviteCode);

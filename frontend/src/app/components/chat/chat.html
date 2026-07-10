@@ -132,7 +132,8 @@
     <app-group-chat
       *ngIf="activeGroup"
       [activeGroup]="activeGroup"
-      (groupUpdated)="onGroupUpdated($event)">
+      (groupUpdated)="onGroupUpdated($event)"
+      (forwardCompleted)="onForwardCompleted()">
     </app-group-chat>
 
     <div *ngIf="!activeConversation && !activeGroup" class="no-conversation">

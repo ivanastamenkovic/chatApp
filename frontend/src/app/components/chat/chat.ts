@@ -383,6 +383,11 @@ export class Chat implements OnInit {
     }
   }
 
+  onForwardCompleted(): void {
+    this.loadConversations();
+    this.loadGroups();
+  }
+
   openCreateGroupModal(): void {
     this.showCreateGroupModal = true;
   }

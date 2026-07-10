@@ -25,6 +25,7 @@ export class GroupChat implements OnChanges {
   @Output() groupUpdated = new EventEmitter<Group>();
   @Output() groupLeft = new EventEmitter<void>();
   @Output() forwardRequested = new EventEmitter<GroupMessage>();
+  @Output() forwardCompleted = new EventEmitter<void>();
 
   messages: GroupMessage[] = [];
   newMessageText = '';
@@ -226,7 +227,10 @@ export class GroupChat implements OnChanges {
 
     if (item.type === 'conversation') {
       this.messageService.sendMessage(item.id, content).subscribe({
-        next: () => this.closeForwardModal(),
+        next: () => {
+          this.closeForwardModal();
+          this.forwardCompleted.emit();
+        },
         error: (err: any) => console.error(err)
       });
     } else {
@@ -234,6 +238,7 @@ export class GroupChat implements OnChanges {
         next: () => {
           if (item.id === this.activeGroup?.id) this.loadMessages();
           this.closeForwardModal();
+          this.forwardCompleted.emit();
         },
         error: (err: any) => console.error(err)
       });
