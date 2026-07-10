@@ -260,7 +260,7 @@
       <div class="forward-list">
         <div
           class="forward-item"
-          *ngFor="let item of filteredForwardItems"
+          *ngFor="let item of filteredForwardItems; trackBy: trackByForwardItem"
           (click)="forwardToItem(item)">
           <div class="avatar">
             <img *ngIf="item.picture"

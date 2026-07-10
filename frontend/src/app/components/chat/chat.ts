@@ -366,12 +366,20 @@ export class Chat implements OnInit {
 
     if (item.type === 'conversation') {
       this.messageService.sendMessage(item.id, content, undefined, true).subscribe({
-        next: () => this.closeForwardModal(),
+        next: () => {
+          this.closeForwardModal();
+          this.loadConversations();
+          this.loadGroups();
+        },
         error: (err: any) => console.error(err)
       });
     } else {
       this.groupService.sendMessage(item.id, content, undefined, true).subscribe({
-        next: () => this.closeForwardModal(),
+        next: () => {
+          this.closeForwardModal();
+          this.loadConversations();
+          this.loadGroups();
+        },
         error: (err: any) => console.error(err)
       });
     }
@@ -397,6 +405,10 @@ export class Chat implements OnInit {
     const idx = this.groups.findIndex(g => g.id === group.id);
     if (idx !== -1) this.groups[idx] = group;
     this.cdr.detectChanges();
+  }
+
+  trackByForwardItem(index: number, item: { type: 'conversation' | 'group'; id: number }): string {
+    return `${item.type}-${item.id}`;
   }
 
   logout(): void {
