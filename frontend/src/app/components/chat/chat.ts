@@ -320,13 +320,31 @@ export class Chat implements OnInit {
     });
   }
 
-  get filteredForwardConversations(): Conversation[] {
-    if (!this.forwardSearch.trim()) return this.conversations;
-    const q = this.forwardSearch.toLowerCase();
-    return this.conversations.filter(conv => {
+  get filteredForwardItems(): { type: 'conversation' | 'group'; id: number; name: string; picture: string; initials: string }[] {
+    const convItems = this.conversations.map(conv => {
       const other = this.getOtherUser(conv);
-      return `${other.firstName} ${other.lastName}`.toLowerCase().includes(q);
+      return {
+        type: 'conversation' as const,
+        id: conv.id,
+        name: `${other.firstName} ${other.lastName}`,
+        picture: other.profilePicture || '',
+        initials: `${other.firstName[0] ?? ''}${other.lastName[0] ?? ''}`.toUpperCase()
+      };
     });
+
+    const groupItems = this.groups.map(group => ({
+      type: 'group' as const,
+      id: group.id,
+      name: group.name,
+      picture: group.picture || '',
+      initials: group.name[0]?.toUpperCase() ?? ''
+    }));
+
+    const all = [...convItems, ...groupItems];
+
+    const q = this.forwardSearch.toLowerCase().trim();
+    if (!q) return all;
+    return all.filter(item => item.name.toLowerCase().includes(q));
   }
 
   openForwardModal(msg: Message): void {
@@ -342,15 +360,27 @@ export class Chat implements OnInit {
     this.forwardSearch = '';
   }
 
-  forwardTo(conv: Conversation): void {
+  forwardToItem(item: { type: 'conversation' | 'group'; id: number }): void {
     if (!this.forwardMessage) return;
-    this.messageService.sendMessage(conv.id, this.forwardMessage.content).subscribe({
-      next: () => {
-        this.closeForwardModal();
-        this.loadConversations();
-      },
-      error: (err) => console.error(err)
-    });
+    const content = this.forwardMessage.content;
+
+    if (item.type === 'conversation') {
+      this.messageService.sendMessage(item.id, content).subscribe({
+        next: () => {
+          this.closeForwardModal();
+          this.loadConversations();
+        },
+        error: (err: any) => console.error(err)
+      });
+    } else {
+      this.groupService.sendMessage(item.id, content).subscribe({
+        next: () => {
+          this.closeForwardModal();
+          this.loadGroups();
+        },
+        error: (err: any) => console.error(err)
+      });
+    }
   }
 
   openCreateGroupModal(): void {
