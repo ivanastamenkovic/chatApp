@@ -123,10 +123,19 @@ public class AnalyticsService {
 
     private void addPeriodCounts(Map<LocalDateTime, Long> target, List<Object[]> rows) {
         for (Object[] row : rows) {
-            LocalDateTime period = ((Timestamp) row[0]).toLocalDateTime();
+            LocalDateTime period = toLocalDateTime(row[0]);
             Long count = (Long) row[1];
             target.merge(period, count, Long::sum);
         }
+    }
+
+    private LocalDateTime toLocalDateTime(Object value) {
+        if (value instanceof LocalDateTime localDateTime) {
+            return localDateTime;
+        } else if (value instanceof Timestamp timestamp) {
+            return timestamp.toLocalDateTime();
+        }
+        throw new IllegalStateException("Neočekivan tip za period: " + value.getClass());
     }
 
     private DateTimeFormatter formatterFor(AnalyticsGranularity granularity) {
