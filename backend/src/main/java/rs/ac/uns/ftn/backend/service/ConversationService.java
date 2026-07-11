@@ -64,4 +64,10 @@ public class ConversationService {
                 ))
                 .toList();
     }
+
+    public boolean isParticipant(Long conversationId, Long userId) {
+        Conversation conversation = findById(conversationId);
+        return conversation.getUser1().getId().equals(userId)
+                || conversation.getUser2().getId().equals(userId);
+    }
 }

@@ -289,4 +289,12 @@ public class GroupService {
         msg.setSystem(true);
         groupMessageRepository.save(msg);
     }
+
+    public boolean isMember(Long groupId, Long userId) {
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        return groupMemberRepository.existsByGroupAndUser(group, user);
+    }
 }
