@@ -43,9 +43,15 @@ public class VoiceMessageController {
     @GetMapping("/{id}/stream")
     public ResponseEntity<ResourceRegion> stream(
             @PathVariable UUID id,
-            @RequestHeader HttpHeaders headers) throws java.io.IOException {
+            @RequestHeader HttpHeaders headers,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal String username,
+            jakarta.servlet.http.HttpServletRequest request) throws java.io.IOException {
 
         VoiceMessage vm = voiceMessageService.getPlayable(id);
+
+        String rawToken = com.sitapp.voiceservice.security.TokenExtractor.extract(request);
+        voiceMessageService.assertAccess(vm, username, rawToken);
+
         UrlResource audio = fileStorageService.loadAsResource(vm.getStoredFileName());
 
         long contentLength = audio.contentLength();

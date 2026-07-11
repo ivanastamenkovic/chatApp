@@ -16,6 +16,7 @@ public class VoiceMessageService {
 
     private final VoiceMessageRepository voiceMessageRepository;
     private final FileStorageService fileStorageService;
+    private final AccessControlService accessControlService;
 
     public VoiceMessageDTO upload(String senderUsername, String receiverUsername, Long groupId,
                                   Integer durationSeconds, MultipartFile file) {
@@ -76,5 +77,20 @@ public class VoiceMessageService {
         fileStorageService.delete(vm.getStoredFileName());
         vm.setDeleted(true);
         voiceMessageRepository.save(vm);
+    }
+
+    public void assertAccess(VoiceMessage vm, String username, String rawToken) {
+        if (vm.isGroupMessage()) {
+            boolean isMember = accessControlService.isGroupMember(vm.getGroupId(), rawToken);
+            if (!isMember) {
+                throw new SecurityException("Niste clan ove grupe.");
+            }
+        } else {
+            boolean isParticipant = username.equals(vm.getSenderUsername())
+                    || username.equals(vm.getReceiverUsername());
+            if (!isParticipant) {
+                throw new SecurityException("Niste ucesnik ovog razgovora.");
+            }
+        }
     }
 }
