@@ -68,9 +68,9 @@ export class AdminAnalytics implements OnInit, AfterViewInit {
       next: (data) => {
         this.summary = data;
         this.loading = false;
-        this.cdr.detectChanges(); // prvo ubaci canvas u DOM
+        this.cdr.detectChanges();
         if (this.viewReady) {
-          this.renderChart(); // tek onda mu pristupi
+          this.renderChart();
         }
       },
       error: (err) => {
@@ -93,10 +93,8 @@ export class AdminAnalytics implements OnInit, AfterViewInit {
     const data = this.summary.timeSeries.map(p => p.messageCount);
 
     if (this.chart) {
-      this.chart.data.labels = labels;
-      this.chart.data.datasets[0].data = data;
-      this.chart.update();
-      return;
+      this.chart.destroy();
+      this.chart = null;
     }
 
     this.chart = new Chart(this.trendCanvas.nativeElement, {
