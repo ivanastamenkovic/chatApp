@@ -200,7 +200,14 @@
           </div>
 
           <p class="forwarded-label" *ngIf="msg.forwarded">↪ Prosleđeno</p>
-          <p class="content" (click)="openPicker(msg.id); $event.stopPropagation()">{{ msg.content }}</p>
+
+          <div class="voice-message" *ngIf="msg.voiceMessageId; else textContent" (click)="$event.stopPropagation()">
+            <audio controls [src]="getVoiceStreamUrl(msg.voiceMessageId)"></audio>
+            <span class="voice-duration" *ngIf="msg.voiceDurationSeconds">{{ msg.voiceDurationSeconds }}s</span>
+          </div>
+          <ng-template #textContent>
+            <p class="content" (click)="openPicker(msg.id); $event.stopPropagation()">{{ msg.content }}</p>
+          </ng-template>
 
           <div class="reactions" *ngIf="msg.reactions && msg.reactions.length > 0">
             <span
@@ -233,13 +240,21 @@
           </div>
           <span class="reply-cancel" (click)="cancelReply()">✕</span>
         </div>
-        <div class="input-row">
+
+        <div class="input-row" *ngIf="!isRecording">
           <input
             type="text"
             placeholder="Unesite poruku..."
             [(ngModel)]="newMessageText"
             (keyup.enter)="sendMessage()">
+          <button class="mic-btn" (click)="startRecording()" title="Snimi glasovnu poruku">🎤</button>
           <button (click)="sendMessage()">Pošalji</button>
+        </div>
+
+        <div class="input-row recording-row" *ngIf="isRecording">
+          <span class="recording-indicator">🔴 Snimanje... {{ recordingSeconds }}s</span>
+          <button class="mic-btn cancel" (click)="cancelRecording()" title="Otkaži">✕</button>
+          <button (click)="stopAndSendRecording()">Pošalji snimak</button>
         </div>
       </div>
     </div>
