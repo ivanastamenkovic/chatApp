@@ -68,10 +68,10 @@ export class AdminAnalytics implements OnInit, AfterViewInit {
       next: (data) => {
         this.summary = data;
         this.loading = false;
+        this.cdr.detectChanges(); // prvo ubaci canvas u DOM
         if (this.viewReady) {
-          this.renderChart();
+          this.renderChart(); // tek onda mu pristupi
         }
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error(err);
