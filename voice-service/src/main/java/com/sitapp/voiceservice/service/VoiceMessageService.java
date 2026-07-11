@@ -7,6 +7,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.NoSuchElementException;
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class VoiceMessageService {
@@ -44,6 +47,15 @@ public class VoiceMessageService {
 
         voiceMessage = voiceMessageRepository.save(voiceMessage);
         return VoiceMessageDTO.fromEntity(voiceMessage);
+    }
+
+    public VoiceMessage getPlayable(UUID id) {
+        VoiceMessage vm = voiceMessageRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Glasovna poruka nije pronadjena."));
+        if (Boolean.TRUE.equals(vm.getDeleted())) {
+            throw new NoSuchElementException("Glasovna poruka je obrisana.");
+        }
+        return vm;
     }
 
     private String extractExtension(String originalFilename) {

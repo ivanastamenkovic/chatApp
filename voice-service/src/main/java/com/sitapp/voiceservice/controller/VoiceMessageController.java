@@ -1,11 +1,22 @@
 package com.sitapp.voiceservice.controller;
 
 import com.sitapp.voiceservice.dto.VoiceMessageDTO;
+import com.sitapp.voiceservice.entity.VoiceMessage;
+import com.sitapp.voiceservice.service.FileStorageService;
 import com.sitapp.voiceservice.service.VoiceMessageService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.UrlResource;
+import org.springframework.core.io.support.ResourceRegion;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpRange;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/voice")
@@ -13,6 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class VoiceMessageController {
 
     private final VoiceMessageService voiceMessageService;
+    private final FileStorageService fileStorageService;
 
     @PostMapping(value = "/upload", consumes = "multipart/form-data")
     public ResponseEntity<VoiceMessageDTO> upload(
@@ -26,5 +38,44 @@ public class VoiceMessageController {
                 senderUsername, receiverUsername, groupId, durationSeconds, file);
 
         return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/{id}/stream")
+    public ResponseEntity<ResourceRegion> stream(
+            @PathVariable UUID id,
+            @RequestHeader HttpHeaders headers) throws java.io.IOException {
+
+        VoiceMessage vm = voiceMessageService.getPlayable(id);
+        UrlResource audio = fileStorageService.loadAsResource(vm.getStoredFileName());
+
+        long contentLength = audio.contentLength();
+        MediaType contentType = MediaType.parseMediaType(resolveContentType(vm.getOriginalFormat()));
+
+        List<HttpRange> ranges = headers.getRange();
+        ResourceRegion region;
+        HttpStatus status;
+
+        if (ranges.isEmpty()) {
+            region = new ResourceRegion(audio, 0, contentLength);
+            status = HttpStatus.OK;
+        } else {
+            HttpRange range = ranges.get(0);
+            region = range.toResourceRegion(audio);
+            status = HttpStatus.PARTIAL_CONTENT;
+        }
+
+        return ResponseEntity.status(status)
+                .contentType(contentType)
+                .header(HttpHeaders.ACCEPT_RANGES, "bytes")
+                .body(region);
+    }
+
+    private String resolveContentType(String format) {
+        return switch (format.toLowerCase()) {
+            case "mp3" -> "audio/mpeg";
+            case "wav" -> "audio/wav";
+            case "ogg" -> "audio/ogg";
+            default -> "audio/webm";
+        };
     }
 }

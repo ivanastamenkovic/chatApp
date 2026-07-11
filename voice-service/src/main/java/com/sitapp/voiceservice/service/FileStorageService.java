@@ -1,10 +1,12 @@
 package com.sitapp.voiceservice.service;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -56,6 +58,19 @@ public class FileStorageService {
             Files.deleteIfExists(resolve(storedFileName));
         } catch (IOException e) {
             throw new RuntimeException("Greska prilikom brisanja audio fajla.", e);
+        }
+    }
+
+    public UrlResource loadAsResource(String storedFileName) {
+        try {
+            Path path = resolve(storedFileName);
+            UrlResource resource = new UrlResource(path.toUri());
+            if (!resource.exists() || !resource.isReadable()) {
+                throw new RuntimeException("Audio fajl ne postoji na disku.");
+            }
+            return resource;
+        } catch (MalformedURLException e) {
+            throw new RuntimeException("Neispravna putanja audio fajla.", e);
         }
     }
 
