@@ -24,7 +24,7 @@ public class FileStorageService {
             throw new RuntimeException("Ne mogu da kreiram direktorijum za skladistenje audio fajlova.", e);
         }
     }
-    
+
     public String store(MultipartFile file) {
         String extension = extractExtension(file.getOriginalFilename());
         String storedFileName = UUID.randomUUID() + (extension.isEmpty() ? "" : "." + extension);

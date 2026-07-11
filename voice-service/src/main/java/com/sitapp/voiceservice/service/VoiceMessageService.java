@@ -1,0 +1,55 @@
+package com.sitapp.voiceservice.service;
+
+import com.sitapp.voiceservice.dto.VoiceMessageDTO;
+import com.sitapp.voiceservice.entity.VoiceMessage;
+import com.sitapp.voiceservice.repository.VoiceMessageRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+@RequiredArgsConstructor
+public class VoiceMessageService {
+
+    private final VoiceMessageRepository voiceMessageRepository;
+    private final FileStorageService fileStorageService;
+
+    public VoiceMessageDTO upload(String senderUsername, String receiverUsername, Long groupId,
+                                  Integer durationSeconds, MultipartFile file) {
+
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Audio fajl je obavezan.");
+        }
+        boolean hasReceiver = receiverUsername != null && !receiverUsername.isBlank();
+        boolean hasGroup = groupId != null;
+        if (hasReceiver == hasGroup) {
+            throw new IllegalArgumentException("Mora biti zadat tacno jedan od: primalac ili groupId.");
+        }
+        if (durationSeconds == null || durationSeconds <= 0) {
+            throw new IllegalArgumentException("Trajanje glasovne poruke je obavezno.");
+        }
+
+        String storedFileName = fileStorageService.store(file);
+        String extension = extractExtension(file.getOriginalFilename());
+
+        VoiceMessage voiceMessage = VoiceMessage.builder()
+                .senderUsername(senderUsername)
+                .receiverUsername(hasReceiver ? receiverUsername : null)
+                .groupId(hasGroup ? groupId : null)
+                .storedFileName(storedFileName)
+                .originalFormat(extension)
+                .durationSeconds(durationSeconds)
+                .fileSizeBytes(file.getSize())
+                .build();
+
+        voiceMessage = voiceMessageRepository.save(voiceMessage);
+        return VoiceMessageDTO.fromEntity(voiceMessage);
+    }
+
+    private String extractExtension(String originalFilename) {
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            return "webm";
+        }
+        return originalFilename.substring(originalFilename.lastIndexOf('.') + 1);
+    }
+}
