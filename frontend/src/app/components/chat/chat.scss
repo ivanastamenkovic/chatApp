@@ -378,6 +378,24 @@
 
   .content { margin: 0; font-size: 1rem; }
 
+  .voice-message {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: default;
+
+      audio {
+        max-width: 220px;
+        height: 36px;
+      }
+
+      .voice-duration {
+        font-size: 0.72rem;
+        color: #999;
+        white-space: nowrap;
+      }
+    }
+
   .message-meta {
     display: flex;
     align-items: center;
@@ -506,6 +524,8 @@
     .status-icon { color: rgba(255,255,255,0.6); }
     .status-icon.read { color: white; }
 
+    .voice-message .voice-duration { color: rgba(255,255,255,0.75); }
+
     .emoji-picker {
       left: auto;
       right: 0;
@@ -574,28 +594,63 @@
     }
   }
 
-  .input-row {
+.input-row {
     display: flex;
-    padding: 1rem;
-    gap: 0.6rem;
+    padding: 1.2rem 1.5rem;
+    gap: 0.8rem;
 
     input {
       flex: 1;
-      padding: 0.6rem;
+      padding: 0.9rem 1.2rem;
+      font-size: 1rem;
       border: 1px solid #8FABD4;
-      border-radius: 20px;
+      border-radius: 24px;
       &:focus { outline: none; border-color: #4A70A9; }
     }
 
     button {
-      padding: 0.6rem 1.2rem;
+      padding: 0.9rem 1.6rem;
+      font-size: 0.95rem;
       background: #4A70A9;
       color: white;
       border: none;
-      border-radius: 20px;
+      border-radius: 24px;
       cursor: pointer;
       white-space: nowrap;
       &:hover { background: #35598A; }
+    }
+
+    .mic-btn {
+      background: transparent;
+      color: #4A70A9;
+      border: none;
+      width: 44px;
+      height: 44px;
+      font-size: 1.4rem;
+      border-radius: 50%;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+
+      &:hover { background: #f0f4fa; }
+
+      &.cancel {
+        color: #e53935;
+        font-size: 1.1rem;
+        &:hover { background: #fdecea; }
+      }
+    }
+
+    &.recording-row {
+      .recording-indicator {
+        flex: 1;
+        color: #e53935;
+        font-weight: 500;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
     }
   }
 }
