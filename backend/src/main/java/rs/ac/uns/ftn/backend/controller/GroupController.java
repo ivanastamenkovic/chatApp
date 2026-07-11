@@ -71,9 +71,12 @@ public class GroupController {
             @RequestBody String content,
             @RequestParam(required = false) Long replyToId,
             @RequestParam(required = false, defaultValue = "false") boolean forwarded,
+            @RequestParam(required = false) String voiceMessageId,
+            @RequestParam(required = false) Integer voiceDurationSeconds,
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = getUser(userDetails);
-        return ResponseEntity.ok(groupService.sendMessage(groupId, user.getId(), content, replyToId, forwarded));
+        return ResponseEntity.ok(groupService.sendMessage(
+                groupId, user.getId(), content, replyToId, forwarded, voiceMessageId, voiceDurationSeconds));
     }
 
     @PutMapping("/messages/{messageId}/star")

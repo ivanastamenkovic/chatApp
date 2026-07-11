@@ -28,10 +28,13 @@ public class MessageController {
             @RequestBody String content,
             @RequestParam(required = false) Long replyToId,
             @RequestParam(required = false, defaultValue = "false") boolean forwarded,
+            @RequestParam(required = false) String voiceMessageId,
+            @RequestParam(required = false) Integer voiceDurationSeconds,
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = userService.findByUsername(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-        Message message = messageService.sendMessage(user.getId(), conversationId, content, replyToId, forwarded);
+        Message message = messageService.sendMessage(
+                user.getId(), conversationId, content, replyToId, forwarded, voiceMessageId, voiceDurationSeconds);
         return ResponseEntity.ok(MessageDTO.fromMessage(message, user.getId()));
     }
 
