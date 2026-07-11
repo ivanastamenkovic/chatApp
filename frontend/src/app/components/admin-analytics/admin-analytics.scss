@@ -137,10 +137,18 @@
         gap: 10px;
 
         .avatar {
-          width: 28px;
-          height: 28px;
+          width: 32px;
+          height: 32px;
           border-radius: 50%;
-          object-fit: cover;
+          background: #4A70A9;
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          font-size: 12px;
+          flex-shrink: 0;
+          overflow: hidden;
         }
 
         .name {

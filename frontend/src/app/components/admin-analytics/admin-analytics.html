@@ -59,7 +59,12 @@
         <h3>Top korisnici</h3>
         <ol *ngIf="summary.topUsers.length; else noUsers">
           <li *ngFor="let user of summary.topUsers">
-            <img *ngIf="user.profilePicture" [src]="user.profilePicture" class="avatar" alt="">
+            <div class="avatar">
+              <img *ngIf="user.profilePicture"
+                   [src]="user.profilePicture"
+                   style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+              <span *ngIf="!user.profilePicture">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+            </div>
             <span class="name">{{ getUserFullName(user) }}</span>
             <span class="count">{{ user.messageCount }} poruka</span>
           </li>
@@ -71,7 +76,12 @@
         <h3>Top grupe</h3>
         <ol *ngIf="summary.topGroups.length; else noGroups">
           <li *ngFor="let group of summary.topGroups">
-            <img *ngIf="group.picture" [src]="group.picture" class="avatar" alt="">
+            <div class="avatar">
+              <img *ngIf="group.picture"
+                   [src]="group.picture"
+                   style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+              <span *ngIf="!group.picture">{{ group.name[0] }}</span>
+            </div>
             <span class="name">{{ group.name }}</span>
             <span class="count">{{ group.messageCount }} poruka</span>
           </li>
