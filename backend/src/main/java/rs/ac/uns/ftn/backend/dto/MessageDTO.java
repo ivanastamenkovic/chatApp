@@ -22,6 +22,8 @@ public class MessageDTO {
     private boolean forwarded;
     private List<ReactionDTO> reactions;
     private ReplyDTO replyTo;
+    private String voiceMessageId;
+    private Integer voiceDurationSeconds;
 
     public static MessageDTO fromMessage(Message message, Long currentUserId) {
         MessageDTO dto = new MessageDTO();
@@ -32,6 +34,8 @@ public class MessageDTO {
         dto.setSender(UserDTO.fromUserMinimal(message.getSender()));
         dto.setStarred(message.isStarred());
         dto.setForwarded(message.isForwarded());
+        dto.setVoiceMessageId(message.getVoiceMessageId());
+        dto.setVoiceDurationSeconds(message.getVoiceDurationSeconds());
 
         Map<String, List<rs.ac.uns.ftn.backend.model.Reaction>> grouped =
                 message.getReactions().stream()

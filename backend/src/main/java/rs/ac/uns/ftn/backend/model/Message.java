@@ -50,4 +50,10 @@ public class Message {
 
     @Column(nullable = false)
     private boolean forwarded = false;
+
+    @Column
+    private String voiceMessageId;
+
+    @Column
+    private Integer voiceDurationSeconds;
 }

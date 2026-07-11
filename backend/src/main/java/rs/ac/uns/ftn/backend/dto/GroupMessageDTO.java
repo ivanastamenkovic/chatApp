@@ -19,6 +19,8 @@ public class GroupMessageDTO {
     private Long groupId;
     private String groupName;
     private List<ReactionDTO> reactions;
+    private String voiceMessageId;
+    private Integer voiceDurationSeconds;
 
     public static GroupMessageDTO fromMessage(GroupMessage msg) {
         GroupMessageDTO dto = new GroupMessageDTO();
@@ -27,6 +29,8 @@ public class GroupMessageDTO {
         dto.setSentAt(msg.getSentAt());
         dto.setSystem(msg.isSystem());
         dto.setStarred(msg.isStarred());
+        dto.setVoiceMessageId(msg.getVoiceMessageId());
+        dto.setVoiceDurationSeconds(msg.getVoiceDurationSeconds());
         if (msg.getGroup() != null) {
             dto.setGroupId(msg.getGroup().getId());
             dto.setGroupName(msg.getGroup().getName());
