@@ -4,12 +4,14 @@ export interface Message {
   id: number;
   content: string;
   sentAt: string;
-  status: 'SENT' | 'DELIVERED' | 'READ';
-  sender: User;
+  status: string;
+  sender: any;
   starred: boolean;
   forwarded: boolean;
-  reactions: Reaction[];
-  replyTo: ReplyTo | null;
+  reactions: any[];
+  replyTo: any;
+  voiceMessageId: string | null;
+  voiceDurationSeconds: number | null;
 }
 
 export interface Reaction {

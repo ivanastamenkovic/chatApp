@@ -14,6 +14,7 @@ import { GroupService } from '../../services/group';
 import { Group } from '../../models/group.model';
 import { CreateGroup } from '../create-group/create-group';
 import { GroupChat } from '../group-chat/group-chat';
+import { VoiceService } from '../../services/voice';
 
 @Component({
   selector: 'app-chat',
@@ -62,6 +63,12 @@ export class Chat implements OnInit {
   activeGroup: Group | null = null;
   showCreateGroupModal = false;
 
+  isRecording = false;
+  recordingSeconds = 0;
+  private mediaRecorder: MediaRecorder | null = null;
+  private audioChunks: Blob[] = [];
+  private recordingTimer: any = null;
+
   constructor(
     private conversationService: ConversationService,
     private messageService: MessageService,
@@ -69,6 +76,7 @@ export class Chat implements OnInit {
     private authService: AuthService,
     private reactionService: ReactionService,
     private groupService: GroupService,
+    private voiceService: VoiceService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -415,5 +423,97 @@ export class Chat implements OnInit {
     this.profileMenuOpen = false;
     this.authService.logout();
     this.router.navigate(['/login']);
+  }
+
+  async startRecording(): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.audioChunks = [];
+      this.mediaRecorder = new MediaRecorder(stream);
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.recordingSeconds = 0;
+      this.recordingTimer = setInterval(() => {
+        this.recordingSeconds++;
+        this.cdr.detectChanges();
+      }, 1000);
+      this.cdr.detectChanges();
+    } catch (err: any) {
+      console.error('Ne mogu da pristupim mikrofonu:', err);
+      alert('Pristup mikrofonu je odbijen ili nije dostupan.');
+    }
+  }
+
+  cancelRecording(): void {
+    if (this.mediaRecorder && this.isRecording) {
+      this.mediaRecorder.onstop = () => {
+        this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
+      };
+      this.mediaRecorder.stop();
+    }
+    this.resetRecordingState();
+  }
+
+  stopAndSendRecording(): void {
+    if (!this.mediaRecorder || !this.isRecording || !this.activeConversation) return;
+
+    const conversationId = this.activeConversation.id;
+    const durationSeconds = this.recordingSeconds;
+
+    this.mediaRecorder.onstop = () => {
+      this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
+
+      const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+      const otherUser = this.getOtherUser(this.activeConversation!);
+
+      this.voiceService.upload(audioBlob, durationSeconds, otherUser.username).subscribe({
+        next: (voiceMsg) => {
+          this.messageService.sendMessage(
+            conversationId,
+            '🎤 Glasovna poruka',
+            undefined,
+            false,
+            voiceMsg.id,
+            voiceMsg.durationSeconds
+          ).subscribe({
+            next: (message) => {
+              this.messages.push(message);
+              this.cdr.detectChanges();
+              this.loadConversations();
+            },
+            error: (err: any) => console.error(err)
+          });
+        },
+        error: (err: any) => console.error('Upload glasovne poruke nije uspeo:', err)
+      });
+    };
+
+    this.mediaRecorder.stop();
+    this.resetRecordingState();
+  }
+
+  private resetRecordingState(): void {
+    this.isRecording = false;
+    this.recordingSeconds = 0;
+    if (this.recordingTimer) {
+      clearInterval(this.recordingTimer);
+      this.recordingTimer = null;
+    }
+    this.cdr.detectChanges();
+  }
+
+  getVoiceStreamUrl(voiceMessageId: string): string {
+    return this.voiceService.getStreamUrl(voiceMessageId);
   }
 }

@@ -15,10 +15,19 @@ export class MessageService {
     return this.http.get<Message[]>(`${this.apiUrl}/${conversationId}`);
   }
 
-  sendMessage(conversationId: number, content: string, replyToId?: number, forwarded = false): Observable<Message> {
+  sendMessage(
+    conversationId: number,
+    content: string,
+    replyToId?: number,
+    forwarded = false,
+    voiceMessageId?: string,
+    voiceDurationSeconds?: number
+  ): Observable<Message> {
     const params = new URLSearchParams();
     if (replyToId) params.set('replyToId', String(replyToId));
     if (forwarded) params.set('forwarded', 'true');
+    if (voiceMessageId) params.set('voiceMessageId', voiceMessageId);
+    if (voiceDurationSeconds) params.set('voiceDurationSeconds', String(voiceDurationSeconds));
     const query = params.toString() ? `?${params.toString()}` : '';
     return this.http.post<Message>(
       `${this.apiUrl}/send/${conversationId}${query}`,
