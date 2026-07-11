@@ -1,0 +1,82 @@
+<div class="analytics-page">
+  <div class="header">
+    <h2>Analitika sistema</h2>
+    <a routerLink="/admin" class="back-link">← Nazad na administraciju</a>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label>Od</label>
+      <input type="date" [(ngModel)]="startDate" (change)="onFiltersChanged()">
+    </div>
+
+    <div class="filter-group">
+      <label>Do</label>
+      <input type="date" [(ngModel)]="endDate" (change)="onFiltersChanged()">
+    </div>
+
+    <div class="filter-group">
+      <label>Prikaz po</label>
+      <select [(ngModel)]="granularity" (change)="onFiltersChanged()">
+        <option value="DAY">danu</option>
+        <option value="WEEK">nedelji</option>
+        <option value="MONTH">mesecu</option>
+        <option value="YEAR">godini</option>
+      </select>
+    </div>
+
+  <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+  <p class="loading" *ngIf="loading">Učitavanje...</p>
+
+  <ng-container *ngIf="summary && !loading">
+    <div class="summary-cards">
+      <div class="card">
+        <span class="value">{{ summary.totalUsers }}</span>
+        <span class="label">Novih korisnika</span>
+      </div>
+      <div class="card">
+        <span class="value">{{ summary.activeUsers }}</span>
+        <span class="label">Aktivnih korisnika</span>
+      </div>
+      <div class="card">
+        <span class="value">{{ summary.totalMessages }}</span>
+        <span class="label">Razmenjenih poruka</span>
+      </div>
+      <div class="card">
+        <span class="value">{{ summary.totalGroups }}</span>
+        <span class="label">Kreiranih grupa</span>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <h3>Trend broja poruka</h3>
+      <canvas #trendCanvas></canvas>
+    </div>
+
+    <div class="top-lists">
+      <div class="top-list">
+        <h3>Top korisnici</h3>
+        <ol *ngIf="summary.topUsers.length; else noUsers">
+          <li *ngFor="let user of summary.topUsers">
+            <img *ngIf="user.profilePicture" [src]="user.profilePicture" class="avatar" alt="">
+            <span class="name">{{ getUserFullName(user) }}</span>
+            <span class="count">{{ user.messageCount }} poruka</span>
+          </li>
+        </ol>
+        <ng-template #noUsers><p class="empty">Nema podataka za izabrani period.</p></ng-template>
+      </div>
+
+      <div class="top-list">
+        <h3>Top grupe</h3>
+        <ol *ngIf="summary.topGroups.length; else noGroups">
+          <li *ngFor="let group of summary.topGroups">
+            <img *ngIf="group.picture" [src]="group.picture" class="avatar" alt="">
+            <span class="name">{{ group.name }}</span>
+            <span class="count">{{ group.messageCount }} poruka</span>
+          </li>
+        </ol>
+        <ng-template #noGroups><p class="empty">Nema podataka za izabrani period.</p></ng-template>
+      </div>
+    </div>
+  </ng-container>
+</div>
