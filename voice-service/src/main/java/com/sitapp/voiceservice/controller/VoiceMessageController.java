@@ -29,10 +29,10 @@ public class VoiceMessageController {
     @PostMapping(value = "/upload", consumes = "multipart/form-data")
     public ResponseEntity<VoiceMessageDTO> upload(
             @RequestParam("file") MultipartFile file,
-            @RequestParam("senderUsername") String senderUsername,
             @RequestParam(value = "receiverUsername", required = false) String receiverUsername,
             @RequestParam(value = "groupId", required = false) Long groupId,
-            @RequestParam("durationSeconds") Integer durationSeconds) {
+            @RequestParam("durationSeconds") Integer durationSeconds,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal String senderUsername) {
 
         VoiceMessageDTO result = voiceMessageService.upload(
                 senderUsername, receiverUsername, groupId, durationSeconds, file);
@@ -77,5 +77,11 @@ public class VoiceMessageController {
             case "ogg" -> "audio/ogg";
             default -> "audio/webm";
         };
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        voiceMessageService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

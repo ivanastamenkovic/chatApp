@@ -64,4 +64,17 @@ public class VoiceMessageService {
         }
         return originalFilename.substring(originalFilename.lastIndexOf('.') + 1);
     }
+
+    public void delete(UUID id) {
+        VoiceMessage vm = voiceMessageRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Glasovna poruka nije pronadjena."));
+
+        if (Boolean.TRUE.equals(vm.getDeleted())) {
+            return;
+        }
+
+        fileStorageService.delete(vm.getStoredFileName());
+        vm.setDeleted(true);
+        voiceMessageRepository.save(vm);
+    }
 }
