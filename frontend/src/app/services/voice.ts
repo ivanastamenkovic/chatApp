@@ -36,4 +36,12 @@ export class VoiceService {
     const token = localStorage.getItem('token');
     return `${this.apiUrl}/${voiceMessageId}/stream?token=${encodeURIComponent(token ?? '')}`;
   }
+
+  clone(voiceMessageId: string, receiverUsername?: string, groupId?: number): Observable<VoiceMessageUploadResponse> {
+    const params = new URLSearchParams();
+    if (receiverUsername) params.set('receiverUsername', receiverUsername);
+    if (groupId) params.set('groupId', String(groupId));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    return this.http.post<VoiceMessageUploadResponse>(`${this.apiUrl}/${voiceMessageId}/clone${query}`, {});
+  }
 }

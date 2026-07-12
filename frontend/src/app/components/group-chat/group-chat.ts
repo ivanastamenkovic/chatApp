@@ -322,6 +322,12 @@ export class GroupChat implements OnChanges {
 
   forwardToItem(item: { type: 'conversation' | 'group'; id: number }): void {
     if (!this.forwardMessage) return;
+
+    if (this.forwardMessage.voiceMessageId) {
+      this.forwardVoiceMessage(item);
+      return;
+    }
+
     const content = this.forwardMessage.content;
 
     if (item.type === 'conversation') {
@@ -342,6 +348,39 @@ export class GroupChat implements OnChanges {
         error: (err: any) => console.error(err)
       });
     }
+  }
+
+  private forwardVoiceMessage(item: { type: 'conversation' | 'group'; id: number }): void {
+    if (!this.forwardMessage?.voiceMessageId) return;
+
+    const targetReceiverUsername = item.type === 'conversation'
+      ? this.getOtherUser(this.forwardConversations.find(c => c.id === item.id)!).username
+      : undefined;
+    const targetGroupId = item.type === 'group' ? item.id : undefined;
+
+    this.voiceService.clone(this.forwardMessage.voiceMessageId, targetReceiverUsername, targetGroupId).subscribe({
+      next: (cloned: VoiceMessageUploadResponse) => {
+        if (item.type === 'conversation') {
+          this.messageService.sendMessage(item.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds).subscribe({
+            next: () => {
+              this.closeForwardModal();
+              this.forwardCompleted.emit();
+            },
+            error: (err: any) => console.error(err)
+          });
+        } else {
+          this.groupService.sendMessage(item.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds).subscribe({
+            next: () => {
+              if (item.id === this.activeGroup?.id) this.loadMessages();
+              this.closeForwardModal();
+              this.forwardCompleted.emit();
+            },
+            error: (err: any) => console.error(err)
+          });
+        }
+      },
+      error: (err: any) => console.error('Prosledjivanje glasovne poruke nije uspelo:', err)
+    });
   }
 
   toggleStar(msg: GroupMessage): void {
