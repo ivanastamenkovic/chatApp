@@ -204,11 +204,12 @@
           <div class="voice-message" *ngIf="msg.voiceMessageId; else textContent">
             <audio controls [src]="getVoiceStreamUrl(msg.voiceMessageId)" (click)="$event.stopPropagation()"></audio>
             <span class="voice-duration" *ngIf="msg.voiceDurationSeconds">{{ msg.voiceDurationSeconds }}s</span>
-            <button class="voice-options-btn" (click)="openPicker(msg.id); $event.stopPropagation()" title="Opcije">⋮</button>
           </div>
           <ng-template #textContent>
-            <p class="content" (click)="openPicker(msg.id); $event.stopPropagation()">{{ msg.content }}</p>
+            <p class="content">{{ msg.content }}</p>
           </ng-template>
+
+          <button class="msg-options-btn" (click)="openPicker(msg.id); $event.stopPropagation()" title="Opcije">⋮</button>
 
           <div class="reactions" *ngIf="msg.reactions && msg.reactions.length > 0">
             <span
