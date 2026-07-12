@@ -11,6 +11,8 @@ import { User } from '../../models/user.model';
 import { ConversationService } from '../../services/conversation';
 import { MessageService } from '../../services/message';
 import { Conversation } from '../../models/conversation.model';
+import { VoiceService } from '../../services/voice';
+import { VoiceMessageUploadResponse } from '../../models/voice-message.model';
 
 @Component({
   selector: 'app-group-chat',
@@ -54,6 +56,12 @@ export class GroupChat implements OnChanges {
 
   currentUsername: string | null = null;
 
+  isRecording = false;
+  recordingSeconds = 0;
+  private mediaRecorder: MediaRecorder | null = null;
+  private audioChunks: Blob[] = [];
+  private recordingTimer: any = null;
+
   constructor(
     private groupService: GroupService,
     private groupReactionService: GroupReactionService,
@@ -61,6 +69,7 @@ export class GroupChat implements OnChanges {
     private authService: AuthService,
     private conversationService: ConversationService,
     private messageService: MessageService,
+    private voiceService: VoiceService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -141,6 +150,96 @@ export class GroupChat implements OnChanges {
       },
       error: (err) => console.error(err)
     });
+  }
+
+  async startRecording(): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.audioChunks = [];
+      this.mediaRecorder = new MediaRecorder(stream);
+
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      this.mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.recordingSeconds = 0;
+      this.recordingTimer = setInterval(() => {
+        this.recordingSeconds++;
+        this.cdr.detectChanges();
+      }, 1000);
+      this.cdr.detectChanges();
+    } catch (err: any) {
+      console.error('Ne mogu da pristupim mikrofonu:', err);
+      alert('Pristup mikrofonu je odbijen ili nije dostupan.');
+    }
+  }
+
+  cancelRecording(): void {
+    if (this.mediaRecorder && this.isRecording) {
+      this.mediaRecorder.onstop = () => {
+        this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
+      };
+      this.mediaRecorder.stop();
+    }
+    this.resetRecordingState();
+  }
+
+  stopAndSendRecording(): void {
+    if (!this.mediaRecorder || !this.isRecording || !this.activeGroup) return;
+
+    const groupId = this.activeGroup.id;
+    const durationSeconds = this.recordingSeconds;
+
+    this.mediaRecorder.onstop = () => {
+      this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
+
+      const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+
+      this.voiceService.upload(audioBlob, durationSeconds, undefined, groupId).subscribe({
+        next: (voiceMsg: VoiceMessageUploadResponse) => {
+          this.groupService.sendMessage(
+            groupId,
+            '🎤 Glasovna poruka',
+            undefined,
+            false,
+            voiceMsg.id,
+            voiceMsg.durationSeconds
+          ).subscribe({
+            next: (message) => {
+              this.messages.push(message);
+              this.cdr.detectChanges();
+            },
+            error: (err: any) => console.error(err)
+          });
+        },
+        error: (err: any) => console.error('Upload glasovne poruke nije uspeo:', err)
+      });
+    };
+
+    this.mediaRecorder.stop();
+    this.resetRecordingState();
+  }
+
+  private resetRecordingState(): void {
+    this.isRecording = false;
+    this.recordingSeconds = 0;
+    if (this.recordingTimer) {
+      clearInterval(this.recordingTimer);
+      this.recordingTimer = null;
+    }
+    this.cdr.detectChanges();
+  }
+
+  getVoiceStreamUrl(voiceMessageId: string): string {
+    return this.voiceService.getStreamUrl(voiceMessageId);
   }
 
   react(msg: GroupMessage, emoji: string): void {

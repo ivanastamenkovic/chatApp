@@ -38,10 +38,19 @@ export class GroupService {
     return this.http.get<GroupMessage[]>(`${this.apiUrl}/${groupId}/messages`);
   }
 
-  sendMessage(groupId: number, content: string, replyToId?: number, forwarded = false): Observable<GroupMessage> {
+  sendMessage(
+    groupId: number,
+    content: string,
+    replyToId?: number,
+    forwarded = false,
+    voiceMessageId?: string,
+    voiceDurationSeconds?: number
+  ): Observable<GroupMessage> {
     const params = new URLSearchParams();
     if (replyToId) params.set('replyToId', String(replyToId));
     if (forwarded) params.set('forwarded', 'true');
+    if (voiceMessageId) params.set('voiceMessageId', voiceMessageId);
+    if (voiceDurationSeconds) params.set('voiceDurationSeconds', String(voiceDurationSeconds));
     const query = params.toString() ? `?${params.toString()}` : '';
     return this.http.post<GroupMessage>(
       `${this.apiUrl}/${groupId}/messages${query}`,
