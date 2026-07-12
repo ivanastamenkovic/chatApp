@@ -32,6 +32,7 @@
 
         <button class="action-btn" (click)="toggleMessageSearch()" [class.active]="messageSearchOpen">🔍</button>
         <button class="action-btn" routerLink="/starred">⭐</button>
+        <button class="action-btn delete-btn" *ngIf="isAdmin" (click)="deleteGroup()" title="Obriši grupu">🗑</button>
         <button class="action-btn" (click)="toggleGroupInfo()" [class.active]="groupInfoOpen">⚙️</button>
       </div>
     </div>
