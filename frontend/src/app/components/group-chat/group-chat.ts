@@ -539,4 +539,16 @@ export class GroupChat implements OnChanges {
       error: (err: any) => console.error(err)
     });
   }
+
+  deleteGroup(): void {
+    if (!this.activeGroup || !this.isAdmin) return;
+    if (!confirm(`Da li sigurno želite da obrišete grupu "${this.activeGroup.name}"? Ova akcija je nepovratna za sve članove.`)) return;
+
+    this.groupService.deleteGroup(this.activeGroup.id).subscribe({
+      next: () => {
+        this.groupLeft.emit();
+      },
+      error: (err: any) => console.error(err)
+    });
+  }
 }

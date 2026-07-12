@@ -598,4 +598,27 @@ export class Chat implements OnInit {
       error: (err: any) => console.error(err)
     });
   }
+
+  deleteConversation(): void {
+    if (!this.activeConversation) return;
+    if (!confirm('Da li sigurno želite da obrišete ceo razgovor? Ova akcija je nepovratna.')) return;
+
+    this.conversationService.deleteConversation(this.activeConversation.id).subscribe({
+      next: () => {
+        this.conversations = this.conversations.filter(c => c.id !== this.activeConversation!.id);
+        this.activeConversation = null;
+        this.messages = [];
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => console.error(err)
+    });
+  }
+
+  onGroupLeft(): void {
+    if (this.activeGroup) {
+      this.groups = this.groups.filter(g => g.id !== this.activeGroup!.id);
+    }
+    this.activeGroup = null;
+    this.cdr.detectChanges();
+  }
 }
