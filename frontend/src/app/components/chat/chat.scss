@@ -435,7 +435,8 @@
     flex-direction: column;
     position: absolute;
     top: -70px;
-    right: -26px;
+    left: 100%;
+    margin-left: 6px;
     background: white;
     border: 1px solid #e0e0e0;
     border-radius: 12px;
@@ -549,8 +550,12 @@
       left: -26px;
     }
 
-    .emoji-picker { right: auto; left: -26px; }
-
+    .emoji-picker {
+      left: auto;
+      right: 100%;
+      margin-right: 6px;
+      }
+    
     .reaction.reacted {
       background: rgba(255,255,255,0.25);
       border-color: rgba(255,255,255,0.6);

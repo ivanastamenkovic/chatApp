@@ -189,7 +189,8 @@
     flex-direction: column;
     position: absolute;
     top: -70px;
-    right: -26px;
+    left: 100%;
+    margin-left: 6px;
     background: white;
     border: 1px solid #e0e0e0;
     border-radius: 12px;
@@ -287,7 +288,11 @@
     .forwarded-label { color: rgba(255,255,255,0.7); }
     .time { color: #e8edf5; }
     .sender-name { color: rgba(255,255,255,0.85); }
-    .emoji-picker { right: auto; left: -26px; }
+    .emoji-picker {
+      left: auto;
+      right: 100%;
+      margin-right: 6px;
+      }
 
     .voice-message .voice-duration { color: rgba(255,255,255,0.75); }
 
