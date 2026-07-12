@@ -39,4 +39,15 @@ public class ConversationController {
                 .getOrCreateConversation(user.getId(), otherUserId);
         return ResponseEntity.ok(conversation);
     }
+
+    @DeleteMapping("/{conversationId}")
+    public ResponseEntity<Void> deleteConversation(
+            @PathVariable Long conversationId,
+            @RequestHeader("Authorization") String authHeader,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        conversationService.deleteConversation(conversationId, user.getId(), authHeader);
+        return ResponseEntity.noContent().build();
+    }
 }

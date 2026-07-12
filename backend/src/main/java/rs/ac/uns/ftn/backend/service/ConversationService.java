@@ -1,7 +1,11 @@
 package rs.ac.uns.ftn.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import rs.ac.uns.ftn.backend.dto.ConversationDTO;
 import rs.ac.uns.ftn.backend.model.Conversation;
 import rs.ac.uns.ftn.backend.model.MessageStatus;
@@ -69,5 +73,50 @@ public class ConversationService {
         Conversation conversation = findById(conversationId);
         return conversation.getUser1().getId().equals(userId)
                 || conversation.getUser2().getId().equals(userId);
+    }
+
+    private final RestTemplate restTemplate;
+
+    @org.springframework.beans.factory.annotation.Value("${voice-service.base-url}")
+    private String voiceServiceBaseUrl;
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ConversationService.class);
+
+    public void deleteConversation(Long conversationId, Long userId, String rawToken) {
+        Conversation conversation = findById(conversationId);
+
+        boolean isParticipant = conversation.getUser1().getId().equals(userId)
+                || conversation.getUser2().getId().equals(userId);
+        if (!isParticipant) {
+            throw new RuntimeException("Niste učesnik ovog razgovora.");
+        }
+
+        List<rs.ac.uns.ftn.backend.model.Message> messages =
+                messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+
+        for (rs.ac.uns.ftn.backend.model.Message m : messages) {
+            if (m.getVoiceMessageId() != null) {
+                deleteVoiceFile(m.getVoiceMessageId(), rawToken);
+            }
+        }
+
+        conversationRepository.delete(conversation);
+    }
+
+    private void deleteVoiceFile(String voiceMessageId, String rawToken) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", rawToken);
+            HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+            restTemplate.exchange(
+                    voiceServiceBaseUrl + "/api/voice/" + voiceMessageId,
+                    HttpMethod.DELETE,
+                    entity,
+                    Void.class
+            );
+        } catch (org.springframework.web.client.RestClientException e) {
+            log.error("Brisanje voice fajla {} nije uspelo: {}", voiceMessageId, e.getMessage());
+        }
     }
 }

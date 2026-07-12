@@ -156,4 +156,14 @@ public class GroupController {
         groupService.deleteMessage(messageId, authHeader);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{groupId}")
+    public ResponseEntity<Void> deleteGroup(
+            @PathVariable Long groupId,
+            @RequestHeader("Authorization") String authHeader,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = getUser(userDetails);
+        groupService.deleteGroup(groupId, user.getId(), authHeader);
+        return ResponseEntity.noContent().build();
+    }
 }

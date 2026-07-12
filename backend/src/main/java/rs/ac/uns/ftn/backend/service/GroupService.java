@@ -338,4 +338,22 @@ public class GroupService {
         } catch (RestClientException e) {
         }
     }
+
+    public void deleteGroup(Long groupId, Long userId, String rawToken) {
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+
+        assertAdmin(group, user);
+
+        List<GroupMessage> messages = groupMessageRepository.findByGroupIdOrderBySentAtAsc(groupId);
+        for (GroupMessage m : messages) {
+            if (m.getVoiceMessageId() != null) {
+                deleteVoiceFile(m.getVoiceMessageId(), rawToken);
+            }
+        }
+
+        groupRepository.delete(group);
+    }
 }
