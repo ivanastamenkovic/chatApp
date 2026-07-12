@@ -356,6 +356,7 @@
   &:hover { background: #f0f0f0; }
   &.active { background: #e8edf5; }
   &.disabled { opacity: 0.35; cursor: default; &:hover { background: none; } }
+  &.delete-btn:hover { background: #fdecea; color: #e53935; }
 }
 
 .messages-container {
