@@ -31,6 +31,12 @@ export class Login {
       next: (response) => {
         if (response.role === 'ADMIN') {
           this.router.navigate(['/admin']);
+          return;
+        }
+
+        const pendingCode = localStorage.getItem('pendingInviteCode');
+        if (pendingCode) {
+          this.router.navigate(['/join', pendingCode]);
         } else {
           this.router.navigate(['/chat']);
         }
