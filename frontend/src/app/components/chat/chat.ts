@@ -15,6 +15,7 @@ import { Group } from '../../models/group.model';
 import { CreateGroup } from '../create-group/create-group';
 import { GroupChat } from '../group-chat/group-chat';
 import { VoiceService } from '../../services/voice';
+import {VoiceMessageUploadResponse} from '../../models/voice-message.model';
 
 @Component({
   selector: 'app-chat',
@@ -370,6 +371,12 @@ export class Chat implements OnInit {
 
   forwardToItem(item: { type: 'conversation' | 'group'; id: number }): void {
     if (!this.forwardMessage) return;
+
+    if (this.forwardMessage.voiceMessageId) {
+      this.forwardVoiceMessage(item);
+      return;
+    }
+
     const content = this.forwardMessage.content;
 
     if (item.type === 'conversation') {
@@ -391,6 +398,40 @@ export class Chat implements OnInit {
         error: (err: any) => console.error(err)
       });
     }
+  }
+
+  private forwardVoiceMessage(item: { type: 'conversation' | 'group'; id: number }): void {
+    if (!this.forwardMessage?.voiceMessageId) return;
+
+    const targetReceiverUsername = item.type === 'conversation'
+      ? this.getOtherUser(this.conversations.find(c => c.id === item.id)!).username
+      : undefined;
+    const targetGroupId = item.type === 'group' ? item.id : undefined;
+
+    this.voiceService.clone(this.forwardMessage.voiceMessageId, targetReceiverUsername, targetGroupId).subscribe({
+      next: (cloned: VoiceMessageUploadResponse) => {
+        if (item.type === 'conversation') {
+          this.messageService.sendMessage(item.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds).subscribe({
+            next: () => {
+              this.closeForwardModal();
+              this.loadConversations();
+              this.loadGroups();
+            },
+            error: (err: any) => console.error(err)
+          });
+        } else {
+          this.groupService.sendMessage(item.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds).subscribe({
+            next: () => {
+              this.closeForwardModal();
+              this.loadConversations();
+              this.loadGroups();
+            },
+            error: (err: any) => console.error(err)
+          });
+        }
+      },
+      error: (err: any) => console.error('Prosledjivanje glasovne poruke nije uspelo:', err)
+    });
   }
 
   onForwardCompleted(): void {
