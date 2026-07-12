@@ -135,6 +135,7 @@
       [activeGroup]="activeGroup"
       (groupUpdated)="onGroupUpdated($event)"
       (forwardCompleted)="onForwardCompleted()">
+      (groupLeft)="onGroupLeft()">
     </app-group-chat>
 
     <div *ngIf="!activeConversation && !activeGroup" class="no-conversation">
@@ -169,6 +170,7 @@
 
           <button class="action-btn" (click)="toggleMessageSearch()" [class.active]="messageSearchOpen">🔍</button>
           <button class="action-btn" routerLink="/starred">⭐</button>
+          <button class="action-btn delete-btn" (click)="deleteConversation()" title="Obriši razgovor">🗑</button>
           <button class="action-btn disabled">⚙️</button>
         </div>
       </div>
