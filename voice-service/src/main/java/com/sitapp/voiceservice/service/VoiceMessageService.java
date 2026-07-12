@@ -93,4 +93,29 @@ public class VoiceMessageService {
             }
         }
     }
+
+    public VoiceMessageDTO clone(UUID sourceId, String requesterUsername, String rawToken,
+                                 String receiverUsername, Long groupId) {
+        VoiceMessage source = getPlayable(sourceId);
+        assertAccess(source, requesterUsername, rawToken);
+
+        boolean hasReceiver = receiverUsername != null && !receiverUsername.isBlank();
+        boolean hasGroup = groupId != null;
+        if (hasReceiver == hasGroup) {
+            throw new IllegalArgumentException("Mora biti zadat tacno jedan od: primalac ili groupId.");
+        }
+
+        VoiceMessage clone = VoiceMessage.builder()
+                .senderUsername(requesterUsername)
+                .receiverUsername(hasReceiver ? receiverUsername : null)
+                .groupId(hasGroup ? groupId : null)
+                .storedFileName(source.getStoredFileName())
+                .originalFormat(source.getOriginalFormat())
+                .durationSeconds(source.getDurationSeconds())
+                .fileSizeBytes(source.getFileSizeBytes())
+                .build();
+
+        clone = voiceMessageRepository.save(clone);
+        return VoiceMessageDTO.fromEntity(clone);
+    }
 }
