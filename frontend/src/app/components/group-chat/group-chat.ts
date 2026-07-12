@@ -518,4 +518,17 @@ export class GroupChat implements OnChanges {
       error: (err) => console.error(err)
     });
   }
+
+  deleteMessage(msg: GroupMessage): void {
+    if (!confirm('Da li sigurno želite da obrišete ovu poruku?')) return;
+
+    this.groupService.deleteMessage(msg.id).subscribe({
+      next: () => {
+        this.messages = this.messages.filter(m => m.id !== msg.id);
+        this.openPickerId = null;
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => console.error(err)
+    });
+  }
 }
