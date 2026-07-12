@@ -139,6 +139,24 @@
 
   .content { margin: 0; font-size: 1rem; }
 
+  .voice-message {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: default;
+
+      audio {
+        max-width: 220px;
+        height: 36px;
+      }
+
+      .voice-duration {
+        font-size: 0.72rem;
+        color: #999;
+        white-space: nowrap;
+      }
+    }
+
   .message-meta {
     display: flex;
     align-items: center;
@@ -323,6 +341,39 @@
       cursor: pointer;
       white-space: nowrap;
       &:hover { background: #35598A; }
+    }
+
+    .mic-btn {
+      background: transparent;
+      color: #4A70A9;
+      border: none;
+      width: 64px;
+      height: 44px;
+      font-size: 1.4rem;
+      border-radius: 50%;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+
+      &:hover { background: #f0f4fa; }
+
+      &.cancel {
+        color: #e53935;
+        font-size: 1.1rem;
+        &:hover { background: #fdecea; }
+      }
+    }
+
+    &.recording-row {
+      .recording-indicator {
+        flex: 1;
+        color: #e53935;
+        font-weight: 500;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
     }
   }
 }
