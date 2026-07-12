@@ -394,6 +394,19 @@
         color: #999;
         white-space: nowrap;
       }
+
+      .voice-options-btn {
+          background: transparent;
+          border: none;
+          color: #999;
+          cursor: pointer;
+          font-size: 1.1rem;
+          padding: 2px 6px;
+          border-radius: 4px;
+          line-height: 1;
+
+          &:hover { background: rgba(0,0,0,0.08); color: #555; }
+        }
     }
 
   .message-meta {
@@ -525,6 +538,11 @@
     .status-icon.read { color: white; }
 
     .voice-message .voice-duration { color: rgba(255,255,255,0.75); }
+
+    .voice-message .voice-options-btn {
+          color: rgba(255,255,255,0.7);
+          &:hover { background: rgba(255,255,255,0.15); color: white; }
+        }
 
     .emoji-picker {
       left: auto;
