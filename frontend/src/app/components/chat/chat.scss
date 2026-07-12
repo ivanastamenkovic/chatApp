@@ -475,6 +475,13 @@
 
       .star-label { white-space: nowrap; }
     }
+
+     .star-row.delete-row {
+       color: #e53935;
+       border-top: 1px solid #f0f0f0;
+
+       &:hover { background: #fdecea; }
+     }
   }
 
   .reply-bubble {

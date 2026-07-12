@@ -192,6 +192,9 @@
             <div class="star-row" (click)="openForwardModal(msg)">
               <span class="star-label">↪ Prosleđi</span>
             </div>
+            <div class="star-row delete-row" (click)="deleteMessage(msg)">
+              <span class="star-label">🗑 Obriši</span>
+            </div>
           </div>
 
           <div class="reply-bubble" *ngIf="msg.replyTo">

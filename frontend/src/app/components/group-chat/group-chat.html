@@ -65,6 +65,9 @@
             <div class="star-row" (click)="forward(msg)">
               <span class="star-label">↪ Prosledi</span>
             </div>
+            <div class="star-row delete-row" (click)="deleteMessage(msg)">
+              <span class="star-label">🗑 Obriši</span>
+            </div>
           </div>
 
           <p class="sender-name" *ngIf="msg.sender?.username !== currentUsername">
