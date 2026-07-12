@@ -5,6 +5,12 @@ import org.springframework.stereotype.Service;
 import rs.ac.uns.ftn.backend.model.*;
 import rs.ac.uns.ftn.backend.repository.MessageRepository;
 import rs.ac.uns.ftn.backend.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,6 +22,10 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
     private final ConversationService conversationService;
+    private final RestTemplate restTemplate;
+
+    @Value("${voice-service.base-url}")
+    private String voiceServiceBaseUrl;
 
     public Message sendMessage(Long senderId, Long conversationId, String content, Long replyToId,
                                boolean forwarded, String voiceMessageId, Integer voiceDurationSeconds) {
@@ -90,5 +100,32 @@ public class MessageService {
 
     public List<Message> getStarredMessages(Long userId) {
         return messageRepository.findStarredByUserId(userId);
+    }
+
+    public void deleteMessage(Long messageId, String rawToken) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+
+        if (message.getVoiceMessageId() != null) {
+            deleteVoiceFile(message.getVoiceMessageId(), rawToken);
+        }
+
+        messageRepository.delete(message);
+    }
+
+    private void deleteVoiceFile(String voiceMessageId, String rawToken) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", rawToken);
+            HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+            restTemplate.exchange(
+                    voiceServiceBaseUrl + "/api/voice/" + voiceMessageId,
+                    HttpMethod.DELETE,
+                    entity,
+                    Void.class
+            );
+        } catch (RestClientException e) {
+        }
     }
 }
