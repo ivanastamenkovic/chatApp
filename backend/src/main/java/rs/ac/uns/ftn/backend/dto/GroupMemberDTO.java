@@ -20,6 +20,7 @@ public class GroupMemberDTO {
         dto.setUsername(member.getUser().getUsername());
         dto.setFirstName(member.getUser().getFirstName());
         dto.setLastName(member.getUser().getLastName());
+        dto.setProfilePicture(member.getUser().getProfilePicture());
         dto.setRole(member.getRole());
         return dto;
     }
