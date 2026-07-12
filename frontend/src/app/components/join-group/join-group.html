@@ -1,0 +1,24 @@
+<div class="join-container">
+  <div class="join-card">
+
+    <div *ngIf="status === 'loading'" class="join-state">
+      <p>Pridruživanje grupi...</p>
+    </div>
+
+    <div *ngIf="status === 'success'" class="join-state success">
+      <p>✅ Uspešno ste se pridružili grupi <strong>{{ groupName }}</strong>!</p>
+      <p class="redirect-note">Preusmeravamo vas na chat...</p>
+    </div>
+
+    <div *ngIf="status === 'error'" class="join-state error">
+      <p>❌ {{ errorMessage }}</p>
+      <a routerLink="/chat" class="join-link">Idi na chat</a>
+    </div>
+
+    <div *ngIf="status === 'not-logged-in'" class="join-state">
+      <p>Morate biti ulogovani da biste se pridružili grupi.</p>
+      <a routerLink="/login" class="join-link">Prijavite se</a>
+    </div>
+
+  </div>
+</div>
