@@ -14,6 +14,13 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -24,6 +31,10 @@ public class GroupService {
     private final GroupMessageRepository groupMessageRepository;
     private final GroupReactionRepository groupReactionRepository;
     private final UserRepository userRepository;
+    private final RestTemplate restTemplate;
+
+    @Value("${voice-service.base-url}")
+    private String voiceServiceBaseUrl;
 
     public GroupDTO createGroup(Long creatorId, String name, String description,
                                 String picture, List<Long> memberIds) {
@@ -299,5 +310,32 @@ public class GroupService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
         return groupMemberRepository.existsByGroupAndUser(group, user);
+    }
+
+    public void deleteMessage(Long messageId, String rawToken) {
+        GroupMessage message = groupMessageRepository.findById(messageId)
+                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+
+        if (message.getVoiceMessageId() != null) {
+            deleteVoiceFile(message.getVoiceMessageId(), rawToken);
+        }
+
+        groupMessageRepository.delete(message);
+    }
+
+    private void deleteVoiceFile(String voiceMessageId, String rawToken) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", rawToken);
+            HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+            restTemplate.exchange(
+                    voiceServiceBaseUrl + "/api/voice/" + voiceMessageId,
+                    HttpMethod.DELETE,
+                    entity,
+                    Void.class
+            );
+        } catch (RestClientException e) {
+        }
     }
 }

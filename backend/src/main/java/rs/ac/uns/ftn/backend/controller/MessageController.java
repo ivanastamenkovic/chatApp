@@ -91,4 +91,12 @@ public class MessageController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
+
+    @DeleteMapping("/{messageId}")
+    public ResponseEntity<Void> deleteMessage(
+            @PathVariable Long messageId,
+            @RequestHeader("Authorization") String authHeader) {
+        messageService.deleteMessage(messageId, authHeader);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -148,4 +148,12 @@ public class GroupController {
         User user = getUser(userDetails);
         return ResponseEntity.ok(groupService.joinByInviteCode(code, user.getId()));
     }
+
+    @DeleteMapping("/messages/{messageId}")
+    public ResponseEntity<Void> deleteMessage(
+            @PathVariable Long messageId,
+            @RequestHeader("Authorization") String authHeader) {
+        groupService.deleteMessage(messageId, authHeader);
+        return ResponseEntity.noContent().build();
+    }
 }
