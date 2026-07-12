@@ -2,7 +2,6 @@ package com.sitapp.voiceservice.controller;
 
 import com.sitapp.voiceservice.dto.VoiceMessageDTO;
 import com.sitapp.voiceservice.entity.VoiceMessage;
-import com.sitapp.voiceservice.repository.VoiceMessageRepository;
 import com.sitapp.voiceservice.service.FileStorageService;
 import com.sitapp.voiceservice.service.VoiceMessageService;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 
 @RestController
@@ -27,7 +25,6 @@ public class VoiceMessageController {
 
     private final VoiceMessageService voiceMessageService;
     private final FileStorageService fileStorageService;
-    private final VoiceMessageRepository voiceMessageRepository;
 
     @PostMapping(value = "/upload", consumes = "multipart/form-data")
     public ResponseEntity<VoiceMessageDTO> upload(
@@ -101,21 +98,9 @@ public class VoiceMessageController {
         return ResponseEntity.ok(result);
     }
 
-    public void delete(UUID id) {
-        VoiceMessage vm = voiceMessageRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Glasovna poruka nije pronadjena."));
-
-        if (Boolean.TRUE.equals(vm.getDeleted())) {
-            return;
-        }
-
-        vm.setDeleted(true);
-        voiceMessageRepository.save(vm);
-
-        boolean stillReferenced = voiceMessageRepository
-                .existsByStoredFileNameAndDeletedFalse(vm.getStoredFileName());
-        if (!stillReferenced) {
-            fileStorageService.delete(vm.getStoredFileName());
-        }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        voiceMessageService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
