@@ -75,12 +75,20 @@ export class GroupChat implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['activeGroup'] && this.activeGroup) {
+      const previousGroupId = changes['activeGroup'].previousValue?.id;
+      const isDifferentGroup = previousGroupId !== this.activeGroup.id;
+
       this.currentUsername = this.authService.getUsername();
       this.openPickerId = null;
-      this.replyingTo = null;
-      this.groupInfoOpen = false;
-      this.resetEditFields();
-      this.loadMessages();
+
+      if (isDifferentGroup) {
+        this.replyingTo = null;
+        this.groupInfoOpen = false;
+        this.resetEditFields();
+        this.loadMessages();
+      } else {
+        this.resetEditFields();
+      }
     }
   }
 
