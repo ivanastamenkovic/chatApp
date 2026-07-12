@@ -41,6 +41,8 @@ export interface GroupMessage {
   } | null;
   groupId?: number;
   groupName?: string;
+  voiceMessageId?: string | null;
+  voiceDurationSeconds?: number | null;
 }
 
 export interface GroupMessageWithContext extends GroupMessage {
