@@ -24,6 +24,7 @@ public class MessageDTO {
     private ReplyDTO replyTo;
     private String voiceMessageId;
     private Integer voiceDurationSeconds;
+    private Long conversationId;
 
     public static MessageDTO fromMessage(Message message, Long currentUserId) {
         MessageDTO dto = new MessageDTO();
@@ -36,6 +37,7 @@ public class MessageDTO {
         dto.setForwarded(message.isForwarded());
         dto.setVoiceMessageId(message.getVoiceMessageId());
         dto.setVoiceDurationSeconds(message.getVoiceDurationSeconds());
+        dto.setConversationId(message.getConversation().getId());
 
         Map<String, List<rs.ac.uns.ftn.backend.model.Reaction>> grouped =
                 message.getReactions().stream()
