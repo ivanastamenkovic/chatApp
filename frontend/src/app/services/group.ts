@@ -87,4 +87,8 @@ export class GroupService {
   joinByCode(code: string): Observable<Group> {
     return this.http.post<Group>(`${this.apiUrl}/join/${code}`, {});
   }
+
+  deleteMessage(messageId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/messages/${messageId}`);
+  }
 }

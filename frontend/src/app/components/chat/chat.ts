@@ -557,4 +557,18 @@ export class Chat implements OnInit {
   getVoiceStreamUrl(voiceMessageId: string): string {
     return this.voiceService.getStreamUrl(voiceMessageId);
   }
+
+  deleteMessage(msg: Message): void {
+    if (!confirm('Da li sigurno želite da obrišete ovu poruku?')) return;
+
+    this.messageService.deleteMessage(msg.id).subscribe({
+      next: () => {
+        this.messages = this.messages.filter(m => m.id !== msg.id);
+        this.openPickerId = null;
+        this.cdr.detectChanges();
+        this.loadConversations();
+      },
+      error: (err: any) => console.error(err)
+    });
+  }
 }

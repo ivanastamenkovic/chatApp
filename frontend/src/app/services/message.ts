@@ -47,4 +47,8 @@ export class MessageService {
   getStarredMessages(): Observable<Message[]> {
     return this.http.get<Message[]>(`${this.apiUrl}/starred`);
   }
+
+  deleteMessage(messageId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${messageId}`);
+  }
 }
