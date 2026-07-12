@@ -15,7 +15,7 @@
         <div class="starred-meta">
           <span class="sender">{{ msg.sender.firstName }} {{ msg.sender.lastName }}</span>
           <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
-          <a class="go-to-conv" [routerLink]="['/chat']">Idi na razgovor</a>
+          <a class="go-to-conv" [routerLink]="['/chat']" [queryParams]="{conversationId: msg.conversationId}">Idi na razgovor</a>
         </div>
         <p class="starred-content">{{ msg.content }}</p>
       </div>
@@ -30,7 +30,7 @@
           <span class="sender">{{ msg.sender?.firstName }} {{ msg.sender?.lastName }}</span>
           <span class="group-name">u grupi "{{ msg.groupName }}"</span>
           <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
-          <a class="go-to-conv" [routerLink]="['/chat']">Idi na razgovor</a>
+          <a class="go-to-conv" [routerLink]="['/chat']" [queryParams]="{groupId: msg.groupId}">Idi na razgovor</a>
         </div>
         <p class="starred-content">{{ msg.content }}</p>
       </div>

@@ -12,6 +12,7 @@ export interface Message {
   replyTo: any;
   voiceMessageId: string | null;
   voiceDurationSeconds: number | null;
+  conversationId: number;
 }
 
 export interface Reaction {

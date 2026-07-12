@@ -16,6 +16,7 @@ import { CreateGroup } from '../create-group/create-group';
 import { GroupChat } from '../group-chat/group-chat';
 import { VoiceService } from '../../services/voice';
 import {VoiceMessageUploadResponse} from '../../models/voice-message.model';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-chat',
@@ -79,6 +80,7 @@ export class Chat implements OnInit {
     private groupService: GroupService,
     private voiceService: VoiceService,
     private router: Router,
+    private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -101,8 +103,33 @@ export class Chat implements OnInit {
     });
 
     this.loadConversations();
-
     this.loadGroups();
+    this.handleQueryParams();
+  }
+
+  private handleQueryParams(): void {
+    this.route.queryParams.subscribe(params => {
+      const conversationId = params['conversationId'] ? Number(params['conversationId']) : null;
+      const groupId = params['groupId'] ? Number(params['groupId']) : null;
+
+      if (conversationId) {
+        this.conversationService.getMyConversations().subscribe({
+          next: (data) => {
+            const conv = data.find(c => c.id === conversationId);
+            if (conv) this.openConversation(conv);
+          },
+          error: (err: any) => console.error(err)
+        });
+      } else if (groupId) {
+        this.groupService.getMyGroups().subscribe({
+          next: (data) => {
+            const group = data.find(g => g.id === groupId);
+            if (group) this.openGroup(group);
+          },
+          error: (err: any) => console.error(err)
+        });
+      }
+    });
   }
 
   openPicker(msgId: number): void {
