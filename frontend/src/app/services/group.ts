@@ -91,4 +91,8 @@ export class GroupService {
   deleteMessage(messageId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/messages/${messageId}`);
   }
+
+  deleteGroup(groupId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${groupId}`);
+  }
 }

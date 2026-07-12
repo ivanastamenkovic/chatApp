@@ -18,4 +18,8 @@ export class ConversationService {
   startConversation(otherUserId: number): Observable<Conversation> {
     return this.http.post<Conversation>(`${this.apiUrl}/start/${otherUserId}`, {});
   }
+
+  deleteConversation(conversationId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${conversationId}`);
+  }
 }
