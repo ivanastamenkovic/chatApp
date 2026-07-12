@@ -78,9 +78,10 @@
 
           <p class="forwarded-label" *ngIf="msg.forwarded">↪ Prosleđeno</p>
 
-          <div class="voice-message" *ngIf="msg.voiceMessageId; else textContent" (click)="$event.stopPropagation()">
-            <audio controls [src]="getVoiceStreamUrl(msg.voiceMessageId)"></audio>
+          <div class="voice-message" *ngIf="msg.voiceMessageId; else textContent">
+            <audio controls [src]="getVoiceStreamUrl(msg.voiceMessageId)" (click)="$event.stopPropagation()"></audio>
             <span class="voice-duration" *ngIf="msg.voiceDurationSeconds">{{ msg.voiceDurationSeconds }}s</span>
+            <button class="voice-options-btn" (click)="openPicker(msg.id); $event.stopPropagation()" title="Opcije">⋮</button>
           </div>
           <ng-template #textContent>
             <p class="content" (click)="openPicker(msg.id); $event.stopPropagation()">{{ msg.content }}</p>
