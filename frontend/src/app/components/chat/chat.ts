@@ -17,6 +17,7 @@ import { GroupChat } from '../group-chat/group-chat';
 import { VoiceService } from '../../services/voice';
 import {VoiceMessageUploadResponse} from '../../models/voice-message.model';
 import { ActivatedRoute } from '@angular/router';
+import { WebsocketService } from '../../services/websocket';
 
 @Component({
   selector: 'app-chat',
@@ -25,7 +26,7 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './chat.html',
   styleUrl: './chat.scss'
 })
-export class Chat implements OnInit {
+export class Chat implements OnInit, OnDestroy {
   conversations: Conversation[] = [];
   activeConversation: Conversation | null = null;
   messages: Message[] = [];
@@ -81,6 +82,7 @@ export class Chat implements OnInit {
     private voiceService: VoiceService,
     private router: Router,
     private route: ActivatedRoute,
+    private websocketService: WebsocketService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -105,6 +107,15 @@ export class Chat implements OnInit {
     this.loadConversations();
     this.loadGroups();
     this.handleQueryParams();
+
+    this.websocketService.connect();
+    this.websocketService.personalMessage$.subscribe(message => {
+      this.handleIncomingMessage(message);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.websocketService.disconnect();
   }
 
   private handleQueryParams(): void {
@@ -130,6 +141,21 @@ export class Chat implements OnInit {
         });
       }
     });
+  }
+
+  private handleIncomingMessage(message: Message): void {
+    const isForActiveConversation = this.activeConversation
+      && (message as any).conversationId === this.activeConversation.id;
+
+    if (isForActiveConversation) {
+      const alreadyExists = this.messages.some(m => m.id === message.id);
+      if (!alreadyExists) {
+        this.messages.push(message);
+      }
+    }
+
+    this.loadConversations();
+    this.cdr.detectChanges();
   }
 
   openPicker(msgId: number): void {
