@@ -1,4 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectorRef,
+  OnInit
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -13,6 +22,7 @@ import { MessageService } from '../../services/message';
 import { Conversation } from '../../models/conversation.model';
 import { VoiceService } from '../../services/voice';
 import { VoiceMessageUploadResponse } from '../../models/voice-message.model';
+import { WebsocketService } from '../../services/websocket.service';
 
 @Component({
   selector: 'app-group-chat',
@@ -21,7 +31,7 @@ import { VoiceMessageUploadResponse } from '../../models/voice-message.model';
   templateUrl: './group-chat.html',
   styleUrl: './group-chat.scss'
 })
-export class GroupChat implements OnChanges {
+export class GroupChat implements OnInit, OnChanges {
   @Input() activeGroup: Group | null = null;
 
   @Output() groupUpdated = new EventEmitter<Group>();
@@ -70,24 +80,46 @@ export class GroupChat implements OnChanges {
     private conversationService: ConversationService,
     private messageService: MessageService,
     private voiceService: VoiceService,
+    private websocketService: WebsocketService,
     private cdr: ChangeDetectorRef
   ) {}
 
+  ngOnInit(): void {
+    this.websocketService.groupMessage$.subscribe(({ groupId, message }: { groupId: number; message: GroupMessage }) => {
+      if (this.activeGroup?.id === groupId) {
+        const alreadyExists = this.messages.some(m => m.id === message.id);
+        if (!alreadyExists) {
+          this.messages.push(message);
+          this.cdr.detectChanges();
+        }
+      }
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['activeGroup'] && this.activeGroup) {
+    if (changes['activeGroup']) {
       const previousGroupId = changes['activeGroup'].previousValue?.id;
-      const isDifferentGroup = previousGroupId !== this.activeGroup.id;
 
-      this.currentUsername = this.authService.getUsername();
-      this.openPickerId = null;
+      if (previousGroupId && previousGroupId !== this.activeGroup?.id) {
+        this.websocketService.unsubscribeFromGroup(previousGroupId);
+      }
 
-      if (isDifferentGroup) {
-        this.replyingTo = null;
-        this.groupInfoOpen = false;
-        this.resetEditFields();
-        this.loadMessages();
-      } else {
-        this.resetEditFields();
+      if (this.activeGroup) {
+        const isDifferentGroup = previousGroupId !== this.activeGroup.id;
+
+        this.currentUsername = this.authService.getUsername();
+        this.openPickerId = null;
+
+        this.websocketService.subscribeToGroup(this.activeGroup.id);
+
+        if (isDifferentGroup) {
+          this.replyingTo = null;
+          this.groupInfoOpen = false;
+          this.resetEditFields();
+          this.loadMessages();
+        } else {
+          this.resetEditFields();
+        }
       }
     }
   }
