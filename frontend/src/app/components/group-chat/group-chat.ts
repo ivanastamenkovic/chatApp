@@ -22,7 +22,7 @@ import { MessageService } from '../../services/message';
 import { Conversation } from '../../models/conversation.model';
 import { VoiceService } from '../../services/voice';
 import { VoiceMessageUploadResponse } from '../../models/voice-message.model';
-import { WebsocketService } from '../../services/websocket.service';
+import { WebsocketService } from '../../services/websocket';
 
 @Component({
   selector: 'app-group-chat',
