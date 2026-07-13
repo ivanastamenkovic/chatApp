@@ -1,6 +1,7 @@
 package rs.ac.uns.ftn.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.backend.dto.GroupDTO;
@@ -32,6 +33,7 @@ public class GroupService {
     private final GroupReactionRepository groupReactionRepository;
     private final UserRepository userRepository;
     private final RestTemplate restTemplate;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Value("${voice-service.base-url}")
     private String voiceServiceBaseUrl;
@@ -135,7 +137,12 @@ public class GroupService {
         group.setLastMessageAt(LocalDateTime.now());
         groupRepository.save(group);
 
-        return GroupMessageDTO.fromMessage(groupMessageRepository.save(message));
+        GroupMessage saved = groupMessageRepository.save(message);
+        GroupMessageDTO payload = GroupMessageDTO.fromMessage(saved);
+
+        messagingTemplate.convertAndSend("/topic/group." + groupId, payload);
+
+        return payload;
     }
 
     public GroupMessageDTO toggleStar(Long messageId, Long userId) {

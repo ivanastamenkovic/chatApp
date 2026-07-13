@@ -1,7 +1,9 @@
 package rs.ac.uns.ftn.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import rs.ac.uns.ftn.backend.dto.MessageDTO;
 import rs.ac.uns.ftn.backend.model.*;
 import rs.ac.uns.ftn.backend.repository.MessageRepository;
 import rs.ac.uns.ftn.backend.repository.UserRepository;
@@ -23,6 +25,7 @@ public class MessageService {
     private final UserRepository userRepository;
     private final ConversationService conversationService;
     private final RestTemplate restTemplate;
+    private final SimpMessagingTemplate messagingTemplate;
 
     @Value("${voice-service.base-url}")
     private String voiceServiceBaseUrl;
@@ -55,6 +58,15 @@ public class MessageService {
 
         Message saved = messageRepository.save(message);
         conversationService.updateLastMessageAt(conversationId);
+
+        User receiver = conversation.getUser1().getId().equals(senderId)
+                ? conversation.getUser2()
+                : conversation.getUser1();
+
+        MessageDTO payload = MessageDTO.fromMessage(saved, senderId);
+        messagingTemplate.convertAndSendToUser(receiver.getUsername(), "/queue/messages", payload);
+        messagingTemplate.convertAndSendToUser(sender.getUsername(), "/queue/messages", payload);
+
         return saved;
     }
 
