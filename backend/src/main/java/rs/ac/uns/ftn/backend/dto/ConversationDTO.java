@@ -6,8 +6,7 @@ import rs.ac.uns.ftn.backend.model.User;
 
 import java.time.LocalDateTime;
 
-@Data
-@AllArgsConstructor
+@Data @AllArgsConstructor
 public class ConversationDTO {
     private Long id;
     private User user1;

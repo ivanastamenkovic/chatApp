@@ -6,7 +6,8 @@ import lombok.Setter;
 
 import java.util.List;
 
-@Getter @Setter @AllArgsConstructor
+@Getter @Setter
+@AllArgsConstructor
 public class AnalyticsSummaryDTO {
     private long totalUsers;
     private long activeUsers;
