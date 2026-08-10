@@ -1,8 +1,11 @@
 package rs.ac.uns.ftn.backend.model;
 
 import jakarta.persistence.*;
-import lombok.*;
-import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import lombok.Setter;import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "group_members")
