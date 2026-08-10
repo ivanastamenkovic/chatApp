@@ -3,15 +3,22 @@ package rs.ac.uns.ftn.backend.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 import rs.ac.uns.ftn.backend.model.GroupMessage;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Repository
 public interface GroupMessageRepository extends JpaRepository<GroupMessage, Long> {
+
     List<GroupMessage> findByGroupIdOrderBySentAtAsc(Long groupId);
-    List<GroupMessage> findByStarredTrueAndGroup_Members_UserId(Long userId);
     long countBySystemFalseAndSentAtBetween(LocalDateTime start, LocalDateTime end);
+
+    @Query("SELECT gm FROM GroupMessage gm JOIN gm.group.members mem WHERE " +
+            "gm.starred = true AND mem.user.id = :userId " +
+            "ORDER BY gm.sentAt DESC")
+    List<GroupMessage> findStarredByUserId(@Param("userId") Long userId);
 
     @Query("SELECT DISTINCT gm.sender.id FROM GroupMessage gm WHERE " +
             "gm.system = false AND " +

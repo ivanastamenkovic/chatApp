@@ -156,7 +156,7 @@ public class GroupService {
     }
 
     public List<GroupMessageDTO> getStarredMessages(Long userId) {
-        return groupMessageRepository.findByStarredTrueAndGroup_Members_UserId(userId).stream()
+        return groupMessageRepository.findStarredByUserId(userId).stream()
                 .map(GroupMessageDTO::fromMessage)
                 .collect(Collectors.toList());
     }
