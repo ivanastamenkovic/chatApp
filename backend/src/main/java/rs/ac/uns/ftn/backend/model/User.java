@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 @Getter
@@ -55,9 +57,9 @@ public class User {
 
     private String blockReason;
 
-    private java.time.LocalDateTime blockedAt;
+    private LocalDateTime blockedAt;
 
-    private java.time.LocalDateTime lastActivity;
+    private LocalDateTime lastActivity;
 
-    private java.time.LocalDateTime createdAt;
+    private LocalDateTime createdAt;
 }

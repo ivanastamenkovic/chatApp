@@ -1,10 +1,14 @@
 package rs.ac.uns.ftn.backend.model;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "group_messages")
@@ -28,7 +32,7 @@ public class GroupMessage {
 
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = false)
-    @com.fasterxml.jackson.annotation.JsonBackReference
+    @JsonBackReference
     private Group group;
 
     @ManyToOne
