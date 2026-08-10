@@ -3,9 +3,9 @@ package rs.ac.uns.ftn.backend.dto;
 import lombok.Getter;
 import lombok.Setter;
 import rs.ac.uns.ftn.backend.model.User;
+import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Getter @Setter
 public class UserDTO {
 
     private Long id;
@@ -19,7 +19,7 @@ public class UserDTO {
     private String role;
     private String status;
     private String blockReason;
-    private java.time.LocalDateTime blockedAt;
+    private LocalDateTime blockedAt;
 
     public static UserDTO fromUser(User user) {
         UserDTO dto = new UserDTO();

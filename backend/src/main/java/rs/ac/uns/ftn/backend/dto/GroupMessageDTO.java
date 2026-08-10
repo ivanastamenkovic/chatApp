@@ -40,12 +40,7 @@ public class GroupMessageDTO {
             dto.setSender(UserDTO.fromUserMinimal(msg.getSender()));
         }
         if (msg.getReplyTo() != null) {
-            dto.setReplyTo(new ReplyDTO(
-                    msg.getReplyTo().getId(),
-                    msg.getReplyTo().getContent(),
-                    msg.getReplyTo().getSender().getFirstName(),
-                    msg.getReplyTo().getSender().getLastName()
-            ));
+            dto.setReplyTo(ReplyDTO.fromMessage(msg.getReplyTo()));
         }
         return dto;
     }

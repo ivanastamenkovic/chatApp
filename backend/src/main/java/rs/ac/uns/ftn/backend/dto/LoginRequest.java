@@ -4,8 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
-@Getter
-@Setter
+@Getter @Setter
 public class LoginRequest {
 
     @NotBlank(message = "Korisničko ime je obavezno.")

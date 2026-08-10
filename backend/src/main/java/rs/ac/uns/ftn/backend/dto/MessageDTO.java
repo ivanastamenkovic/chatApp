@@ -3,14 +3,14 @@ package rs.ac.uns.ftn.backend.dto;
 import lombok.Getter;
 import lombok.Setter;
 import rs.ac.uns.ftn.backend.model.Message;
+import rs.ac.uns.ftn.backend.model.Reaction;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@Getter
-@Setter
+@Getter @Setter
 public class MessageDTO {
 
     private Long id;
@@ -39,7 +39,7 @@ public class MessageDTO {
         dto.setVoiceDurationSeconds(message.getVoiceDurationSeconds());
         dto.setConversationId(message.getConversation().getId());
 
-        Map<String, List<rs.ac.uns.ftn.backend.model.Reaction>> grouped =
+        Map<String, List<Reaction>> grouped =
                 message.getReactions().stream()
                         .collect(Collectors.groupingBy(r -> r.getEmoji()));
 
