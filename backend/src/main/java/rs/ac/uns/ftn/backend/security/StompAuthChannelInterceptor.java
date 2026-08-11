@@ -1,4 +1,4 @@
-package rs.ac.uns.ftn.backend.config;
+package rs.ac.uns.ftn.backend.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.Message;
@@ -8,7 +8,6 @@ import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.stereotype.Component;
-import rs.ac.uns.ftn.backend.security.JwtTokenProvider;
 
 import java.security.Principal;
 
@@ -24,14 +23,11 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
                 MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 
         if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
-            String authHeader = accessor.getFirstNativeHeader("Authorization");
+            String token = jwtTokenProvider.extractToken(accessor.getFirstNativeHeader("Authorization"));
 
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                String token = authHeader.substring(7);
-                if (jwtTokenProvider.validateToken(token)) {
-                    String username = jwtTokenProvider.getUsernameFromToken(token);
-                    accessor.setUser((Principal) () -> username);
-                }
+            if (token != null && jwtTokenProvider.validateToken(token)) {
+                String username = jwtTokenProvider.getUsernameFromToken(token);
+                accessor.setUser((Principal) () -> username);
             }
         }
 
