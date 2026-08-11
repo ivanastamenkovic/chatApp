@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.backend.dto.MessageDTO;
 import rs.ac.uns.ftn.backend.model.Message;
 import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.service.AuthenticatedUserResolver;
 import rs.ac.uns.ftn.backend.service.MessageService;
-import rs.ac.uns.ftn.backend.service.UserService;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 public class MessageController {
 
     private final MessageService messageService;
-    private final UserService userService;
+    private final AuthenticatedUserResolver userResolver;
 
     @PostMapping("/send/{conversationId}")
     public ResponseEntity<MessageDTO> sendMessage(
@@ -31,8 +31,7 @@ public class MessageController {
             @RequestParam(required = false) String voiceMessageId,
             @RequestParam(required = false) Integer voiceDurationSeconds,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         Message message = messageService.sendMessage(
                 user.getId(), conversationId, content, replyToId, forwarded, voiceMessageId, voiceDurationSeconds);
         return ResponseEntity.ok(MessageDTO.fromMessage(message, user.getId()));
@@ -42,8 +41,7 @@ public class MessageController {
     public ResponseEntity<List<MessageDTO>> getMessages(
             @PathVariable Long conversationId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         List<Message> messages = messageService.getMessages(conversationId, user.getId());
         List<MessageDTO> dtos = messages.stream()
                 .map(m -> MessageDTO.fromMessage(m, user.getId()))
@@ -55,8 +53,7 @@ public class MessageController {
     public ResponseEntity<Void> markAsRead(
             @PathVariable Long conversationId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         messageService.markAsRead(conversationId, user.getId());
         return ResponseEntity.ok().build();
     }
@@ -65,8 +62,7 @@ public class MessageController {
     public ResponseEntity<Long> getUnreadCount(
             @PathVariable Long conversationId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(messageService.getUnreadCount(conversationId, user.getId()));
     }
 
@@ -74,8 +70,7 @@ public class MessageController {
     public ResponseEntity<MessageDTO> toggleStar(
             @PathVariable Long messageId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         Message message = messageService.toggleStar(messageId, user.getId());
         return ResponseEntity.ok(MessageDTO.fromMessage(message, user.getId()));
     }
@@ -83,8 +78,7 @@ public class MessageController {
     @GetMapping("/starred")
     public ResponseEntity<List<MessageDTO>> getStarredMessages(
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         List<Message> messages = messageService.getStarredMessages(user.getId());
         List<MessageDTO> dtos = messages.stream()
                 .map(m -> MessageDTO.fromMessage(m, user.getId()))

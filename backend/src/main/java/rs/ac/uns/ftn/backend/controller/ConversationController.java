@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.backend.dto.ConversationDTO;
 import rs.ac.uns.ftn.backend.model.Conversation;
 import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.service.AuthenticatedUserResolver;
 import rs.ac.uns.ftn.backend.service.ConversationService;
-import rs.ac.uns.ftn.backend.service.UserService;
 
 import java.util.List;
 
@@ -19,13 +19,12 @@ import java.util.List;
 public class ConversationController {
 
     private final ConversationService conversationService;
-    private final UserService userService;
+    private final AuthenticatedUserResolver userResolver;
 
     @GetMapping
     public ResponseEntity<List<ConversationDTO>> getMyConversations(
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(conversationService.getUserConversationsWithUnread(user.getId()));
     }
 
@@ -33,8 +32,7 @@ public class ConversationController {
     public ResponseEntity<Conversation> startConversation(
             @PathVariable Long otherUserId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         Conversation conversation = conversationService
                 .getOrCreateConversation(user.getId(), otherUserId);
         return ResponseEntity.ok(conversation);
@@ -45,8 +43,7 @@ public class ConversationController {
             @PathVariable Long conversationId,
             @RequestHeader("Authorization") String authHeader,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = userResolver.resolve(userDetails);
         conversationService.deleteConversation(conversationId, user.getId(), authHeader);
         return ResponseEntity.noContent().build();
     }

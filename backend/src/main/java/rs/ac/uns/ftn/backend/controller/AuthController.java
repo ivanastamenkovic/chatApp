@@ -13,6 +13,7 @@ import rs.ac.uns.ftn.backend.dto.LoginResponse;
 import rs.ac.uns.ftn.backend.dto.RegisterRequest;
 import rs.ac.uns.ftn.backend.dto.UserDTO;
 import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.model.UserStatus;
 import rs.ac.uns.ftn.backend.security.JwtTokenProvider;
 import rs.ac.uns.ftn.backend.service.UserService;
 
@@ -26,21 +27,17 @@ public class AuthController {
     private final JwtTokenProvider jwtTokenProvider;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
-        try {
-            User user = userService.register(
-                    request.getUsername(),
-                    request.getPassword(),
-                    request.getFirstName(),
-                    request.getLastName(),
-                    request.getEmail(),
-                    request.getPhoneNumber(),
-                    request.getProfilePicture()
-            );
-            return ResponseEntity.ok(UserDTO.fromUser(user));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<UserDTO> register(@Valid @RequestBody RegisterRequest request) {
+        User user = userService.register(
+                request.getUsername(),
+                request.getPassword(),
+                request.getFirstName(),
+                request.getLastName(),
+                request.getEmail(),
+                request.getPhoneNumber(),
+                request.getProfilePicture()
+        );
+        return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
     @PostMapping("/login")
@@ -56,14 +53,12 @@ public class AuthController {
             User user = userService.findByUsername(auth.getName())
                     .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
 
-            if (user.getStatus().name().equals("BLOCKED") ||
-                    user.getStatus().name().equals("BANNED")) {
+            if (user.getStatus() == UserStatus.BLOCKED || user.getStatus() == UserStatus.BANNED) {
                 return ResponseEntity.status(403).body("Nalog je blokiran.");
             }
 
-            if (user.getStatus().name().equals("PENDING")) {
-                return ResponseEntity.status(403)
-                        .body("Nalog čeka odobrenje administratora.");
+            if (user.getStatus() == UserStatus.PENDING) {
+                return ResponseEntity.status(403).body("Nalog čeka odobrenje administratora.");
             }
 
             return ResponseEntity.ok(new LoginResponse(
