@@ -2,8 +2,10 @@ package com.sitapp.voiceservice.controller;
 
 import com.sitapp.voiceservice.dto.VoiceMessageDTO;
 import com.sitapp.voiceservice.entity.VoiceMessage;
+import com.sitapp.voiceservice.security.TokenExtractor;
 import com.sitapp.voiceservice.service.FileStorageService;
 import com.sitapp.voiceservice.service.VoiceMessageService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.UrlResource;
 import org.springframework.core.io.support.ResourceRegion;
@@ -12,9 +14,11 @@ import org.springframework.http.HttpRange;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,7 +36,7 @@ public class VoiceMessageController {
             @RequestParam(value = "receiverUsername", required = false) String receiverUsername,
             @RequestParam(value = "groupId", required = false) Long groupId,
             @RequestParam("durationSeconds") Integer durationSeconds,
-            @org.springframework.security.core.annotation.AuthenticationPrincipal String senderUsername) {
+            @AuthenticationPrincipal String senderUsername) {
 
         VoiceMessageDTO result = voiceMessageService.upload(
                 senderUsername, receiverUsername, groupId, durationSeconds, file);
@@ -44,12 +48,12 @@ public class VoiceMessageController {
     public ResponseEntity<ResourceRegion> stream(
             @PathVariable UUID id,
             @RequestHeader HttpHeaders headers,
-            @org.springframework.security.core.annotation.AuthenticationPrincipal String username,
-            jakarta.servlet.http.HttpServletRequest request) throws java.io.IOException {
+            @AuthenticationPrincipal String username,
+            HttpServletRequest request) throws IOException {
 
         VoiceMessage vm = voiceMessageService.getPlayable(id);
 
-        String rawToken = com.sitapp.voiceservice.security.TokenExtractor.extract(request);
+        String rawToken = TokenExtractor.extract(request);
         voiceMessageService.assertAccess(vm, username, rawToken);
 
         UrlResource audio = fileStorageService.loadAsResource(vm.getStoredFileName());
@@ -90,16 +94,24 @@ public class VoiceMessageController {
             @PathVariable UUID id,
             @RequestParam(value = "receiverUsername", required = false) String receiverUsername,
             @RequestParam(value = "groupId", required = false) Long groupId,
-            @org.springframework.security.core.annotation.AuthenticationPrincipal String username,
-            jakarta.servlet.http.HttpServletRequest request) {
+            @AuthenticationPrincipal String username,
+            HttpServletRequest request) {
 
-        String rawToken = com.sitapp.voiceservice.security.TokenExtractor.extract(request);
+        String rawToken = TokenExtractor.extract(request);
         VoiceMessageDTO result = voiceMessageService.clone(id, username, rawToken, receiverUsername, groupId);
         return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal String username,
+            HttpServletRequest request) {
+
+        VoiceMessage vm = voiceMessageService.getPlayable(id);
+        String rawToken = TokenExtractor.extract(request);
+        voiceMessageService.assertAccess(vm, username, rawToken);
+
         voiceMessageService.delete(id);
         return ResponseEntity.noContent().build();
     }

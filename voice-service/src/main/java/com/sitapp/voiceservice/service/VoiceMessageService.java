@@ -24,11 +24,7 @@ public class VoiceMessageService {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Audio fajl je obavezan.");
         }
-        boolean hasReceiver = receiverUsername != null && !receiverUsername.isBlank();
-        boolean hasGroup = groupId != null;
-        if (hasReceiver == hasGroup) {
-            throw new IllegalArgumentException("Mora biti zadat tacno jedan od: primalac ili groupId.");
-        }
+        boolean hasGroup = validateExactlyOneTarget(receiverUsername, groupId);
         if (durationSeconds == null || durationSeconds <= 0) {
             throw new IllegalArgumentException("Trajanje glasovne poruke je obavezno.");
         }
@@ -38,7 +34,7 @@ public class VoiceMessageService {
 
         VoiceMessage voiceMessage = VoiceMessage.builder()
                 .senderUsername(senderUsername)
-                .receiverUsername(hasReceiver ? receiverUsername : null)
+                .receiverUsername(hasGroup ? null : receiverUsername)
                 .groupId(hasGroup ? groupId : null)
                 .storedFileName(storedFileName)
                 .originalFormat(extension)
@@ -51,24 +47,15 @@ public class VoiceMessageService {
     }
 
     public VoiceMessage getPlayable(UUID id) {
-        VoiceMessage vm = voiceMessageRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Glasovna poruka nije pronadjena."));
+        VoiceMessage vm = getByIdOrThrow(id);
         if (Boolean.TRUE.equals(vm.getDeleted())) {
             throw new NoSuchElementException("Glasovna poruka je obrisana.");
         }
         return vm;
     }
 
-    private String extractExtension(String originalFilename) {
-        if (originalFilename == null || !originalFilename.contains(".")) {
-            return "webm";
-        }
-        return originalFilename.substring(originalFilename.lastIndexOf('.') + 1);
-    }
-
     public void delete(UUID id) {
-        VoiceMessage vm = voiceMessageRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Glasovna poruka nije pronadjena."));
+        VoiceMessage vm = getByIdOrThrow(id);
 
         if (Boolean.TRUE.equals(vm.getDeleted())) {
             return;
@@ -83,13 +70,13 @@ public class VoiceMessageService {
         if (vm.isGroupMessage()) {
             boolean isMember = accessControlService.isGroupMember(vm.getGroupId(), rawToken);
             if (!isMember) {
-                throw new SecurityException("Niste clan ove grupe.");
+                throw new SecurityException("Niste član ove grupe.");
             }
         } else {
             boolean isParticipant = username.equals(vm.getSenderUsername())
                     || username.equals(vm.getReceiverUsername());
             if (!isParticipant) {
-                throw new SecurityException("Niste ucesnik ovog razgovora.");
+                throw new SecurityException("Niste učesnik ovog razgovora.");
             }
         }
     }
@@ -99,15 +86,11 @@ public class VoiceMessageService {
         VoiceMessage source = getPlayable(sourceId);
         assertAccess(source, requesterUsername, rawToken);
 
-        boolean hasReceiver = receiverUsername != null && !receiverUsername.isBlank();
-        boolean hasGroup = groupId != null;
-        if (hasReceiver == hasGroup) {
-            throw new IllegalArgumentException("Mora biti zadat tacno jedan od: primalac ili groupId.");
-        }
+        boolean hasGroup = validateExactlyOneTarget(receiverUsername, groupId);
 
         VoiceMessage clone = VoiceMessage.builder()
                 .senderUsername(requesterUsername)
-                .receiverUsername(hasReceiver ? receiverUsername : null)
+                .receiverUsername(hasGroup ? null : receiverUsername)
                 .groupId(hasGroup ? groupId : null)
                 .storedFileName(source.getStoredFileName())
                 .originalFormat(source.getOriginalFormat())
@@ -117,5 +100,26 @@ public class VoiceMessageService {
 
         clone = voiceMessageRepository.save(clone);
         return VoiceMessageDTO.fromEntity(clone);
+    }
+
+    private VoiceMessage getByIdOrThrow(UUID id) {
+        return voiceMessageRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Glasovna poruka nije pronađena."));
+    }
+
+    private boolean validateExactlyOneTarget(String receiverUsername, Long groupId) {
+        boolean hasReceiver = receiverUsername != null && !receiverUsername.isBlank();
+        boolean hasGroup = groupId != null;
+        if (hasReceiver == hasGroup) {
+            throw new IllegalArgumentException("Mora biti zadat tačno jedan od: primalac ili groupId.");
+        }
+        return hasGroup;
+    }
+
+    private String extractExtension(String originalFilename) {
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            return "webm";
+        }
+        return originalFilename.substring(originalFilename.lastIndexOf('.') + 1);
     }
 }
