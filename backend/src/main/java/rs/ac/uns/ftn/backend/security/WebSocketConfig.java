@@ -1,4 +1,4 @@
-package rs.ac.uns.ftn.backend.config;
+package rs.ac.uns.ftn.backend.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
