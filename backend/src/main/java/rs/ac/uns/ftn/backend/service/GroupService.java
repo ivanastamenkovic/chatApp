@@ -7,20 +7,22 @@ import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.backend.dto.GroupDTO;
 import rs.ac.uns.ftn.backend.dto.GroupMessageDTO;
 import rs.ac.uns.ftn.backend.dto.ReactionDTO;
-import rs.ac.uns.ftn.backend.model.*;
-import rs.ac.uns.ftn.backend.repository.*;
+import rs.ac.uns.ftn.backend.model.Group;
+import rs.ac.uns.ftn.backend.model.GroupMember;
+import rs.ac.uns.ftn.backend.model.GroupMessage;
+import rs.ac.uns.ftn.backend.model.GroupReaction;
+import rs.ac.uns.ftn.backend.model.GroupRole;
+import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.repository.GroupMemberRepository;
+import rs.ac.uns.ftn.backend.repository.GroupMessageRepository;
+import rs.ac.uns.ftn.backend.repository.GroupReactionRepository;
+import rs.ac.uns.ftn.backend.repository.GroupRepository;
+import rs.ac.uns.ftn.backend.repository.UserRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 
 @Service
 @RequiredArgsConstructor
@@ -32,16 +34,12 @@ public class GroupService {
     private final GroupMessageRepository groupMessageRepository;
     private final GroupReactionRepository groupReactionRepository;
     private final UserRepository userRepository;
-    private final RestTemplate restTemplate;
     private final SimpMessagingTemplate messagingTemplate;
-
-    @Value("${voice-service.base-url}")
-    private String voiceServiceBaseUrl;
+    private final VoiceFileClient voiceFileClient;
 
     public GroupDTO createGroup(Long creatorId, String name, String description,
                                 String picture, List<Long> memberIds) {
-        User creator = userRepository.findById(creatorId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User creator = getUserOrThrow(creatorId);
 
         Group group = new Group();
         group.setName(name);
@@ -50,7 +48,7 @@ public class GroupService {
         group.setCreatedAt(LocalDateTime.now());
         group.setInviteCode(UUID.randomUUID().toString());
 
-        final Group savedGroup = groupRepository.save(group);
+        Group savedGroup = groupRepository.save(group);
 
         GroupMember creatorMember = new GroupMember();
         creatorMember.setGroup(savedGroup);
@@ -63,7 +61,6 @@ public class GroupService {
             if (memberId.equals(creatorId)) {
                 continue;
             }
-
             userRepository.findById(memberId).ifPresent(user -> {
                 GroupMember member = new GroupMember();
                 member.setGroup(savedGroup);
@@ -74,10 +71,7 @@ public class GroupService {
             });
         }
 
-        Group result = groupRepository.findById(savedGroup.getId())
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-
-        return GroupDTO.fromGroup(result, creatorId);
+        return GroupDTO.fromGroup(getGroupOrThrow(savedGroup.getId()), creatorId);
     }
 
     public List<GroupDTO> getMyGroups(Long userId) {
@@ -87,9 +81,7 @@ public class GroupService {
     }
 
     public GroupDTO getGroup(Long groupId, Long userId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        return GroupDTO.fromGroup(group, userId);
+        return GroupDTO.fromGroup(getGroupOrThrow(groupId), userId);
     }
 
     public List<GroupMessageDTO> getMessages(Long groupId, Long userId) {
@@ -114,10 +106,8 @@ public class GroupService {
 
     public GroupMessageDTO sendMessage(Long groupId, Long senderId, String content, Long replyToId,
                                        boolean forwarded, String voiceMessageId, Integer voiceDurationSeconds) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User sender = userRepository.findById(senderId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        Group group = getGroupOrThrow(groupId);
+        User sender = getUserOrThrow(senderId);
 
         GroupMessage message = new GroupMessage();
         message.setGroup(group);
@@ -130,8 +120,7 @@ public class GroupService {
         message.setVoiceDurationSeconds(voiceDurationSeconds);
 
         if (replyToId != null) {
-            groupMessageRepository.findById(replyToId)
-                    .ifPresent(message::setReplyTo);
+            groupMessageRepository.findById(replyToId).ifPresent(message::setReplyTo);
         }
 
         group.setLastMessageAt(LocalDateTime.now());
@@ -161,24 +150,12 @@ public class GroupService {
                 .collect(Collectors.toList());
     }
 
-    private void assertMember(Group group, Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-        if (!groupMemberRepository.existsByGroupAndUser(group, user)) {
-            throw new RuntimeException("Niste član ove grupe.");
-        }
-    }
-
     public GroupDTO addMember(Long groupId, Long adminId, Long newMemberId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-
+        Group group = getGroupOrThrow(groupId);
+        User admin = getUserOrThrow(adminId);
         assertAdmin(group, admin);
 
-        User newMember = userRepository.findById(newMemberId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User newMember = getUserOrThrow(newMemberId);
 
         if (!groupMemberRepository.existsByGroupAndUser(group, newMember)) {
             GroupMember member = new GroupMember();
@@ -188,44 +165,36 @@ public class GroupService {
             member.setJoinedAt(LocalDateTime.now());
             groupMemberRepository.save(member);
             groupMemberRepository.flush();
-            sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
+            sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
                     + " je dodao/la " + newMember.getFirstName() + " " + newMember.getLastName());
         }
 
-        return GroupDTO.fromGroup(groupRepository.findById(groupId).get(), adminId);
+        return GroupDTO.fromGroup(getGroupOrThrow(groupId), adminId);
     }
 
     public GroupDTO removeMember(Long groupId, Long adminId, Long memberId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-
+        Group group = getGroupOrThrow(groupId);
+        User admin = getUserOrThrow(adminId);
         assertAdmin(group, admin);
 
-        User memberToRemove = userRepository.findById(memberId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User memberToRemove = getUserOrThrow(memberId);
 
         groupMemberRepository.findByGroupAndUser(group, memberToRemove)
                 .ifPresent(groupMemberRepository::delete);
         groupMemberRepository.flush();
 
-        sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
+        sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
                 + " je uklonio/la " + memberToRemove.getFirstName() + " " + memberToRemove.getLastName());
 
-        return GroupDTO.fromGroup(groupRepository.findById(groupId).get(), adminId);
+        return GroupDTO.fromGroup(getGroupOrThrow(groupId), adminId);
     }
 
     public GroupDTO setAdmin(Long groupId, Long adminId, Long targetId, boolean makeAdmin) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-
+        Group group = getGroupOrThrow(groupId);
+        User admin = getUserOrThrow(adminId);
         assertAdmin(group, admin);
 
-        User target = userRepository.findById(targetId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User target = getUserOrThrow(targetId);
 
         groupMemberRepository.findByGroupAndUser(group, target).ifPresent(m -> {
             m.setRole(makeAdmin ? GroupRole.ADMIN : GroupRole.MEMBER);
@@ -233,30 +202,27 @@ public class GroupService {
         });
         groupMemberRepository.flush();
 
-        return GroupDTO.fromGroup(groupRepository.findById(groupId).get(), adminId);
+        return GroupDTO.fromGroup(getGroupOrThrow(groupId), adminId);
     }
 
     public GroupDTO updateGroup(Long groupId, Long adminId, String name,
                                 String description, String picture) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-
+        Group group = getGroupOrThrow(groupId);
+        User admin = getUserOrThrow(adminId);
         assertAdmin(group, admin);
 
         if (name != null && !name.equals(group.getName())) {
-            sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
+            sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
                     + " je promenio/la naziv grupe u \"" + name + "\"");
             group.setName(name);
         }
         if (description != null && !description.equals(group.getDescription())) {
-            sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
+            sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
                     + " je promenio/la opis grupe");
             group.setDescription(description);
         }
         if (picture != null && !picture.equals(group.getPicture())) {
-            sendSystemMessage(group, adminId, admin.getFirstName() + " " + admin.getLastName()
+            sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
                     + " je promenio/la sliku grupe");
             group.setPicture(picture);
         }
@@ -265,11 +231,8 @@ public class GroupService {
     }
 
     public GroupDTO regenerateInviteCode(Long groupId, Long adminId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-
+        Group group = getGroupOrThrow(groupId);
+        User admin = getUserOrThrow(adminId);
         assertAdmin(group, admin);
 
         group.setInviteCode(UUID.randomUUID().toString());
@@ -279,8 +242,7 @@ public class GroupService {
     public GroupDTO joinByInviteCode(String code, Long userId) {
         Group group = groupRepository.findByInviteCode(code)
                 .orElseThrow(() -> new RuntimeException("Nevažeći pozivni link."));
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = getUserOrThrow(userId);
 
         if (!groupMemberRepository.existsByGroupAndUser(group, user)) {
             GroupMember member = new GroupMember();
@@ -289,33 +251,16 @@ public class GroupService {
             member.setRole(GroupRole.MEMBER);
             member.setJoinedAt(LocalDateTime.now());
             groupMemberRepository.save(member);
-            sendSystemMessage(group, userId, user.getFirstName() + " " + user.getLastName()
+            sendSystemMessage(group, user.getFirstName() + " " + user.getLastName()
                     + " se pridružio/la grupi");
         }
 
-        return GroupDTO.fromGroup(groupRepository.findById(group.getId()).get(), userId);
-    }
-
-    private void assertAdmin(Group group, User user) {
-        groupMemberRepository.findByGroupAndUser(group, user)
-                .filter(m -> m.getRole() == GroupRole.ADMIN)
-                .orElseThrow(() -> new RuntimeException("Nemate administratorska prava."));
-    }
-
-    private void sendSystemMessage(Group group, Long senderId, String content) {
-        GroupMessage msg = new GroupMessage();
-        msg.setGroup(group);
-        msg.setContent(content);
-        msg.setSentAt(LocalDateTime.now());
-        msg.setSystem(true);
-        groupMessageRepository.save(msg);
+        return GroupDTO.fromGroup(getGroupOrThrow(group.getId()), userId);
     }
 
     public boolean isMember(Long groupId, Long userId) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        Group group = getGroupOrThrow(groupId);
+        User user = getUserOrThrow(userId);
         return groupMemberRepository.existsByGroupAndUser(group, user);
     }
 
@@ -324,43 +269,56 @@ public class GroupService {
                 .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
 
         if (message.getVoiceMessageId() != null) {
-            deleteVoiceFile(message.getVoiceMessageId(), rawToken);
+            voiceFileClient.deleteVoiceFile(message.getVoiceMessageId(), rawToken);
         }
 
         groupMessageRepository.delete(message);
     }
 
-    private void deleteVoiceFile(String voiceMessageId, String rawToken) {
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("Authorization", rawToken);
-            HttpEntity<Void> entity = new HttpEntity<>(headers);
-
-            restTemplate.exchange(
-                    voiceServiceBaseUrl + "/api/voice/" + voiceMessageId,
-                    HttpMethod.DELETE,
-                    entity,
-                    Void.class
-            );
-        } catch (RestClientException e) {
-        }
-    }
-
     public void deleteGroup(Long groupId, Long userId, String rawToken) {
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-
+        Group group = getGroupOrThrow(groupId);
+        User user = getUserOrThrow(userId);
         assertAdmin(group, user);
 
         List<GroupMessage> messages = groupMessageRepository.findByGroupIdOrderBySentAtAsc(groupId);
         for (GroupMessage m : messages) {
             if (m.getVoiceMessageId() != null) {
-                deleteVoiceFile(m.getVoiceMessageId(), rawToken);
+                voiceFileClient.deleteVoiceFile(m.getVoiceMessageId(), rawToken);
             }
         }
 
         groupRepository.delete(group);
+    }
+
+    private void assertMember(Group group, Long userId) {
+        User user = getUserOrThrow(userId);
+        if (!groupMemberRepository.existsByGroupAndUser(group, user)) {
+            throw new RuntimeException("Niste član ove grupe.");
+        }
+    }
+
+    private void assertAdmin(Group group, User user) {
+        groupMemberRepository.findByGroupAndUser(group, user)
+                .filter(m -> m.getRole() == GroupRole.ADMIN)
+                .orElseThrow(() -> new RuntimeException("Nemate administratorska prava."));
+    }
+
+    private void sendSystemMessage(Group group, String content) {
+        GroupMessage msg = new GroupMessage();
+        msg.setGroup(group);
+        msg.setContent(content);
+        msg.setSentAt(LocalDateTime.now());
+        msg.setSystem(true);
+        groupMessageRepository.save(msg);
+    }
+
+    private Group getGroupOrThrow(Long groupId) {
+        return groupRepository.findById(groupId)
+                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
+    }
+
+    private User getUserOrThrow(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
     }
 }

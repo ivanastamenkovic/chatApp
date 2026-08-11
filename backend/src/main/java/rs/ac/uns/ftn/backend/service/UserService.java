@@ -64,25 +64,24 @@ public class UserService {
         return userRepository.findByStatus(UserStatus.PENDING);
     }
 
-    public List<User> getActiveUsers() { return userRepository.findByStatus(UserStatus.ACTIVE); }
+    public List<User> getActiveUsers() {
+        return userRepository.findByStatus(UserStatus.ACTIVE);
+    }
 
     public User approveUser(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = getUserOrThrow(userId);
         user.setStatus(UserStatus.ACTIVE);
         return userRepository.save(user);
     }
 
     public void rejectUser(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = getUserOrThrow(userId);
         userRepository.delete(user);
     }
 
     public User blockUser(Long userId, String reason) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-        user.setPreviousStatus(user.getStatus());  // sačuvaj prethodni status
+        User user = getUserOrThrow(userId);
+        user.setPreviousStatus(user.getStatus());
         user.setStatus(UserStatus.BLOCKED);
         user.setBlockReason(reason);
         user.setBlockedAt(LocalDateTime.now());
@@ -90,8 +89,7 @@ public class UserService {
     }
 
     public User unblockUser(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+        User user = getUserOrThrow(userId);
         UserStatus restore = user.getPreviousStatus() != null
                 ? user.getPreviousStatus()
                 : UserStatus.ACTIVE;
@@ -149,5 +147,10 @@ public class UserService {
         userRepository.save(user);
 
         emailService.sendPasswordChangedEmail(user.getEmail(), user.getUsername());
+    }
+
+    private User getUserOrThrow(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
     }
 }
