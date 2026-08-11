@@ -6,16 +6,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rs.ac.uns.ftn.backend.dto.GroupDTO;
 import rs.ac.uns.ftn.backend.dto.GroupMessageDTO;
-import rs.ac.uns.ftn.backend.dto.ReactionDTO;
 import rs.ac.uns.ftn.backend.model.Group;
 import rs.ac.uns.ftn.backend.model.GroupMember;
 import rs.ac.uns.ftn.backend.model.GroupMessage;
-import rs.ac.uns.ftn.backend.model.GroupReaction;
 import rs.ac.uns.ftn.backend.model.GroupRole;
 import rs.ac.uns.ftn.backend.model.User;
 import rs.ac.uns.ftn.backend.repository.GroupMemberRepository;
 import rs.ac.uns.ftn.backend.repository.GroupMessageRepository;
-import rs.ac.uns.ftn.backend.repository.GroupReactionRepository;
 import rs.ac.uns.ftn.backend.repository.GroupRepository;
 import rs.ac.uns.ftn.backend.repository.UserRepository;
 
@@ -32,7 +29,7 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
     private final GroupMessageRepository groupMessageRepository;
-    private final GroupReactionRepository groupReactionRepository;
+    private final GroupReactionService groupReactionService;
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final VoiceFileClient voiceFileClient;
@@ -86,21 +83,7 @@ public class GroupService {
 
     public List<GroupMessageDTO> getMessages(Long groupId, Long userId) {
         return groupMessageRepository.findByGroupIdOrderBySentAtAsc(groupId).stream()
-                .map(msg -> GroupMessageDTO.fromMessage(msg, getReactionDTOs(msg.getId(), userId)))
-                .collect(Collectors.toList());
-    }
-
-    private List<ReactionDTO> getReactionDTOs(Long messageId, Long userId) {
-        List<GroupReaction> reactions = groupReactionRepository.findByMessageId(messageId);
-
-        return reactions.stream()
-                .collect(Collectors.groupingBy(GroupReaction::getEmoji))
-                .entrySet().stream()
-                .map(e -> new ReactionDTO(
-                        e.getKey(),
-                        e.getValue().size(),
-                        e.getValue().stream().anyMatch(r -> r.getUser().getId().equals(userId))
-                ))
+                .map(msg -> GroupMessageDTO.fromMessage(msg, groupReactionService.getReactionDTOs(msg.getId(), userId)))
                 .collect(Collectors.toList());
     }
 

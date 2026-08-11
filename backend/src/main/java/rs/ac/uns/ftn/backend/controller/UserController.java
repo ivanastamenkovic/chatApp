@@ -2,13 +2,15 @@ package rs.ac.uns.ftn.backend.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import rs.ac.uns.ftn.backend.dto.ChangePasswordRequest;
+import rs.ac.uns.ftn.backend.dto.UpdateProfileRequest;
 import rs.ac.uns.ftn.backend.dto.UserDTO;
 import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.service.AuthenticatedUserResolver;
 import rs.ac.uns.ftn.backend.service.UserService;
-import org.springframework.security.core.Authentication;
-import rs.ac.uns.ftn.backend.dto.UpdateProfileRequest;
-import rs.ac.uns.ftn.backend.dto.ChangePasswordRequest;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
 public class UserController {
 
     private final UserService userService;
+    private final AuthenticatedUserResolver userResolver;
 
     @GetMapping("/search")
     public ResponseEntity<List<UserDTO>> searchUsers(@RequestParam String q) {
@@ -38,32 +41,24 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserDTO> getMyProfile(Authentication authentication) {
-        return userService.findByUsername(authentication.getName())
-                .map(UserDTO::fromUser)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<UserDTO> getMyProfile(@AuthenticationPrincipal UserDetails userDetails) {
+        User user = userResolver.resolve(userDetails);
+        return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
     @PutMapping("/me")
-    public ResponseEntity<?> updateProfile(@RequestBody UpdateProfileRequest request,
-                                           Authentication authentication) {
-        try {
-            User user = userService.updateProfile(authentication.getName(), request);
-            return ResponseEntity.ok(UserDTO.fromUser(user));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<UserDTO> updateProfile(
+            @RequestBody UpdateProfileRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        User user = userService.updateProfile(userDetails.getUsername(), request);
+        return ResponseEntity.ok(UserDTO.fromUser(user));
     }
 
     @PutMapping("/me/password")
-    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordRequest request,
-                                            Authentication authentication) {
-        try {
-            userService.changePassword(authentication.getName(), request);
-            return ResponseEntity.ok("Lozinka je uspešno promenjena.");
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<String> changePassword(
+            @RequestBody ChangePasswordRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        userService.changePassword(userDetails.getUsername(), request);
+        return ResponseEntity.ok("Lozinka je uspešno promenjena.");
     }
 }

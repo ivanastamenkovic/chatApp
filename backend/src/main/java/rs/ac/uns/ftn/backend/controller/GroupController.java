@@ -1,4 +1,3 @@
-
 package rs.ac.uns.ftn.backend.controller;
 
 import lombok.RequiredArgsConstructor;
@@ -9,8 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.backend.dto.GroupDTO;
 import rs.ac.uns.ftn.backend.dto.GroupMessageDTO;
 import rs.ac.uns.ftn.backend.model.User;
+import rs.ac.uns.ftn.backend.service.AuthenticatedUserResolver;
 import rs.ac.uns.ftn.backend.service.GroupService;
-import rs.ac.uns.ftn.backend.service.UserService;
 
 import java.util.List;
 import java.util.Map;
@@ -21,17 +20,12 @@ import java.util.Map;
 public class GroupController {
 
     private final GroupService groupService;
-    private final UserService userService;
-
-    private User getUser(UserDetails userDetails) {
-        return userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
-    }
+    private final AuthenticatedUserResolver userResolver;
 
     @GetMapping
     public ResponseEntity<List<GroupDTO>> getMyGroups(
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.getMyGroups(user.getId()));
     }
 
@@ -39,7 +33,7 @@ public class GroupController {
     public ResponseEntity<GroupDTO> createGroup(
             @RequestBody Map<String, Object> body,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         String name = (String) body.get("name");
         String description = (String) body.get("description");
         String picture = (String) body.get("picture");
@@ -53,7 +47,7 @@ public class GroupController {
     public ResponseEntity<GroupDTO> getGroup(
             @PathVariable Long groupId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.getGroup(groupId, user.getId()));
     }
 
@@ -61,7 +55,7 @@ public class GroupController {
     public ResponseEntity<List<GroupMessageDTO>> getMessages(
             @PathVariable Long groupId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.getMessages(groupId, user.getId()));
     }
 
@@ -74,7 +68,7 @@ public class GroupController {
             @RequestParam(required = false) String voiceMessageId,
             @RequestParam(required = false) Integer voiceDurationSeconds,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.sendMessage(
                 groupId, user.getId(), content, replyToId, forwarded, voiceMessageId, voiceDurationSeconds));
     }
@@ -83,14 +77,14 @@ public class GroupController {
     public ResponseEntity<GroupMessageDTO> toggleStar(
             @PathVariable Long messageId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.toggleStar(messageId, user.getId()));
     }
 
     @GetMapping("/messages/starred")
     public ResponseEntity<List<GroupMessageDTO>> getStarredMessages(
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.getStarredMessages(user.getId()));
     }
 
@@ -99,7 +93,7 @@ public class GroupController {
             @PathVariable Long groupId,
             @PathVariable Long memberId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.addMember(groupId, user.getId(), memberId));
     }
 
@@ -108,7 +102,7 @@ public class GroupController {
             @PathVariable Long groupId,
             @PathVariable Long memberId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.removeMember(groupId, user.getId(), memberId));
     }
 
@@ -118,7 +112,7 @@ public class GroupController {
             @PathVariable Long memberId,
             @RequestParam boolean makeAdmin,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.setAdmin(groupId, user.getId(), memberId, makeAdmin));
     }
 
@@ -127,7 +121,7 @@ public class GroupController {
             @PathVariable Long groupId,
             @RequestBody Map<String, String> body,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.updateGroup(
                 groupId, user.getId(),
                 body.get("name"), body.get("description"), body.get("picture")));
@@ -137,7 +131,7 @@ public class GroupController {
     public ResponseEntity<GroupDTO> regenerateInviteCode(
             @PathVariable Long groupId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.regenerateInviteCode(groupId, user.getId()));
     }
 
@@ -145,7 +139,7 @@ public class GroupController {
     public ResponseEntity<GroupDTO> joinByCode(
             @PathVariable String code,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         return ResponseEntity.ok(groupService.joinByInviteCode(code, user.getId()));
     }
 
@@ -162,7 +156,7 @@ public class GroupController {
             @PathVariable Long groupId,
             @RequestHeader("Authorization") String authHeader,
             @AuthenticationPrincipal UserDetails userDetails) {
-        User user = getUser(userDetails);
+        User user = userResolver.resolve(userDetails);
         groupService.deleteGroup(groupId, user.getId(), authHeader);
         return ResponseEntity.noContent().build();
     }
