@@ -32,6 +32,9 @@ public class UserService {
         if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email već postoji.");
         }
+        if (phoneNumber != null && userRepository.existsByPhoneNumber(phoneNumber)) {
+            throw new RuntimeException("Broj telefona već postoji.");
+        }
 
         User user = new User();
         user.setUsername(username);
