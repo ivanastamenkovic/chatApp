@@ -23,7 +23,7 @@ public class FileStorageService {
         try {
             Files.createDirectories(storageRoot);
         } catch (IOException e) {
-            throw new RuntimeException("Ne mogu da kreiram direktorijum za skladistenje audio fajlova.", e);
+            throw new RuntimeException("Ne mogu da kreiram direktorijum za skladištenje audio fajlova.", e);
         }
     }
 
@@ -33,13 +33,13 @@ public class FileStorageService {
 
         Path target = storageRoot.resolve(storedFileName).normalize();
         if (!target.getParent().equals(storageRoot)) {
-            throw new RuntimeException("Nevazeca putanja fajla.");
+            throw new RuntimeException("Nevažeća putanja fajla.");
         }
 
         try {
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            throw new RuntimeException("Greska prilikom cuvanja audio fajla.", e);
+            throw new RuntimeException("Greška prilikom čuvanja audio fajla.", e);
         }
 
         return storedFileName;
@@ -48,7 +48,7 @@ public class FileStorageService {
     public Path resolve(String storedFileName) {
         Path path = storageRoot.resolve(storedFileName).normalize();
         if (!path.getParent().equals(storageRoot)) {
-            throw new RuntimeException("Nevazeca putanja fajla.");
+            throw new RuntimeException("Nevažeća putanja fajla.");
         }
         return path;
     }
@@ -57,7 +57,7 @@ public class FileStorageService {
         try {
             Files.deleteIfExists(resolve(storedFileName));
         } catch (IOException e) {
-            throw new RuntimeException("Greska prilikom brisanja audio fajla.", e);
+            throw new RuntimeException("Greška prilikom brisanja audio fajla.", e);
         }
     }
 
