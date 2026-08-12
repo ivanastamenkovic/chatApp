@@ -73,15 +73,19 @@ export class Profile implements OnInit {
       firstName: this.firstName,
       lastName: this.lastName,
       email: this.email,
-      phoneNumber: this.phoneNumber,
+      phoneNumber: this.phoneNumber.trim() || undefined,
       about: this.about
     }).subscribe({
       next: (user) => {
         this.profileMessage = 'Profil je uspešno ažuriran.';
         localStorage.setItem('firstName', user.firstName);
         localStorage.setItem('lastName', user.lastName);
+        this.cdr.detectChanges();
       },
-      error: (err) => this.profileError = err.error ?? 'Greška pri čuvanju.'
+      error: (err) => {
+        this.profileError = err.error ?? 'Greška pri čuvanju.';
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -99,8 +103,12 @@ export class Profile implements OnInit {
         this.currentPassword = '';
         this.newPassword = '';
         this.confirmPassword = '';
+        this.cdr.detectChanges();
       },
-      error: (err) => this.passwordError = err.error ?? 'Greška pri promeni lozinke.'
+      error: (err) => {
+        this.passwordError = err.error ?? 'Greška pri promeni lozinke.';
+        this.cdr.detectChanges();
+      }
     });
   }
 }

@@ -1,6 +1,8 @@
 package rs.ac.uns.ftn.backend.service;
 
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import rs.ac.uns.ftn.backend.dto.ChangePasswordRequest;
@@ -21,6 +23,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     public User register(String username, String password, String firstName,
                          String lastName, String email, String phoneNumber,
@@ -120,7 +123,6 @@ public class UserService {
 
         if (request.getFirstName() != null) user.setFirstName(request.getFirstName());
         if (request.getLastName() != null) user.setLastName(request.getLastName());
-        if (request.getPhoneNumber() != null) user.setPhoneNumber(request.getPhoneNumber());
         if (request.getProfilePicture() != null) user.setProfilePicture(request.getProfilePicture());
         if (request.getAbout() != null) user.setAbout(request.getAbout());
 
@@ -129,6 +131,13 @@ public class UserService {
                 throw new RuntimeException("Email već postoji.");
             }
             user.setEmail(request.getEmail());
+        }
+
+        if (request.getPhoneNumber() != null && !request.getPhoneNumber().equals(user.getPhoneNumber())) {
+            if (userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
+                throw new RuntimeException("Broj telefona već postoji.");
+            }
+            user.setPhoneNumber(request.getPhoneNumber());
         }
 
         return userRepository.save(user);
@@ -149,7 +158,12 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
 
-        emailService.sendPasswordChangedEmail(user.getEmail(), user.getUsername());
+        try {
+            emailService.sendPasswordChangedEmail(user.getEmail(), user.getUsername());
+        } catch (Exception e) {
+            log.warn("Slanje email obaveštenja o promeni lozinke nije uspelo za korisnika {}: {}",
+                    username, e.getMessage());
+        }
     }
 
     private User getUserOrThrow(Long userId) {
