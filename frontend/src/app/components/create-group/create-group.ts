@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, Output, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GroupService } from '../../services/group';
@@ -13,7 +13,8 @@ import { User } from '../../models/user.model';
   templateUrl: './create-group.html',
   styleUrl: './create-group.scss'
 })
-export class CreateGroup implements OnInit {
+
+export class CreateGroup {
   @Output() created = new EventEmitter<Group>();
   @Output() closed = new EventEmitter<void>();
 
@@ -29,8 +30,6 @@ export class CreateGroup implements OnInit {
     private userService: UserService,
     private cdr: ChangeDetectorRef
   ) {}
-
-  ngOnInit(): void {}
 
   onFileSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];

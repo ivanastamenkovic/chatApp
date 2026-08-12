@@ -54,7 +54,7 @@ export class JoinGroup implements OnInit {
       },
       error: (err: any) => {
         this.status = 'error';
-        this.errorMessage = err?.error?.message || 'Pozivni link nije važeći ili je istekao.';
+        this.errorMessage = err?.error || 'Pozivni link nije važeći ili je istekao.';
       }
     });
   }

@@ -37,7 +37,7 @@ export class Register {
       firstName: this.firstName,
       lastName: this.lastName,
       email: this.email,
-      phoneNumber: this.phoneNumber
+      phoneNumber: this.phoneNumber.trim() || undefined
     }).subscribe({
       next: () => {
         this.successMessage = 'Registracija uspešna! Sačekajte odobrenje administratora.';
