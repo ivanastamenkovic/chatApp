@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { Reaction } from '../models/message.model';
 
 @Injectable({ providedIn: 'root' })
 export class GroupReactionService {
-  private apiUrl = 'http://localhost:8080/api/group-reactions';
+  private apiUrl = `${environment.apiUrl}/api/group-reactions`;
 
   constructor(private http: HttpClient) {}
 
