@@ -13,3 +13,18 @@ export interface User {
   blockReason: string | null;
   blockedAt: string | null;
 }
+
+export interface UserSummary {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  status: string;
+}
+
+export interface UserPublicProfile extends UserSummary {
+  profilePicture: string | null;
+  about: string | null;
+  lastActivity: string | null;
+}

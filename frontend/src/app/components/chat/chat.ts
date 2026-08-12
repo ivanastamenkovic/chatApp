@@ -9,7 +9,7 @@ import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
 import { Conversation } from '../../models/conversation.model';
 import { Message } from '../../models/message.model';
-import { User } from '../../models/user.model';
+import { User, UserPublicProfile } from '../../models/user.model';
 import { GroupService } from '../../services/group';
 import { Group } from '../../models/group.model';
 import { CreateGroup } from '../create-group/create-group';
@@ -190,7 +190,7 @@ export class Chat implements OnInit, OnDestroy {
     });
   }
 
-  getOtherUser(conversation: Conversation): User {
+  getOtherUser(conversation: Conversation): UserPublicProfile {
     return conversation.user1.username === this.currentUsername
       ? conversation.user2
       : conversation.user1;

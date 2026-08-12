@@ -179,7 +179,7 @@
         <div
           class="message-bubble"
           *ngFor="let msg of filteredMessages"
-          [class.own-message]="msg.sender.username === currentUsername"
+          [class.own-message]="msg.sender?.username === currentUsername"
           (click)="$event.stopPropagation()">
 
           <div class="emoji-picker" [style.display]="openPickerId === msg.id ? 'flex' : 'none'">
@@ -230,7 +230,7 @@
           <div class="message-meta">
             <span class="time">{{ msg.sentAt | date:'HH:mm' }}</span>
             <span
-              *ngIf="msg.sender.username === currentUsername"
+              *ngIf="msg.sender?.username === currentUsername"
               class="status-icon"
               [class.read]="msg.status === 'READ'"
               [class.delivered]="msg.status === 'DELIVERED'">
@@ -243,7 +243,7 @@
       <div class="message-input">
         <div class="reply-preview" *ngIf="replyingTo">
           <div class="reply-preview-content">
-            <span class="reply-preview-sender">{{ replyingTo.sender.firstName }} {{ replyingTo.sender.lastName }}</span>
+            <span class="reply-preview-sender">{{ replyingTo.sender?.firstName }} {{ replyingTo.sender?.lastName }}</span>
             <span class="reply-preview-text">{{ replyingTo.content }}</span>
           </div>
           <span class="reply-cancel" (click)="cancelReply()">✕</span>

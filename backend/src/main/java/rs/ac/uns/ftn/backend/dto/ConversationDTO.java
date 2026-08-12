@@ -18,8 +18,8 @@ public class ConversationDTO {
     public static ConversationDTO fromConversation(Conversation conversation, Long unreadCount) {
         ConversationDTO dto = new ConversationDTO();
         dto.setId(conversation.getId());
-        dto.setUser1(UserDTO.fromUserMinimal(conversation.getUser1()));
-        dto.setUser2(UserDTO.fromUserMinimal(conversation.getUser2()));
+        dto.setUser1(UserDTO.fromUserPublicProfile(conversation.getUser1()));
+        dto.setUser2(UserDTO.fromUserPublicProfile(conversation.getUser2()));
         dto.setCreatedAt(conversation.getCreatedAt());
         dto.setLastMessageAt(conversation.getLastMessageAt());
         dto.setUnreadCount(unreadCount);

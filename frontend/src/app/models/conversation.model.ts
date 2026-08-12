@@ -1,9 +1,9 @@
-import { User } from './user.model';
+import { UserPublicProfile } from './user.model';
 
 export interface Conversation {
   id: number;
-  user1: User;
-  user2: User;
+  user1: UserPublicProfile;
+  user2: UserPublicProfile;
   createdAt: string;
   lastMessageAt: string | null;
   unreadCount?: number;
