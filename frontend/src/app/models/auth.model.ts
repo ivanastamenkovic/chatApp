@@ -20,3 +20,12 @@ export interface LoginResponse {
   firstName: string;
   lastName: string;
 }
+
+export interface UpdateProfileRequest {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phoneNumber?: string;
+  profilePicture?: string;
+  about?: string;
+}

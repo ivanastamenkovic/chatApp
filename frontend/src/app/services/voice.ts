@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { VoiceMessageUploadResponse } from '../models/voice-message.model';
 
 @Injectable({ providedIn: 'root' })
 export class VoiceService {
-  private apiUrl = 'http://localhost:8081/api/voice';
+  private apiUrl = `${environment.voiceApiUrl}/api/voice`;
 
   constructor(private http: HttpClient) {}
 

@@ -1,5 +1,6 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
-import { Client, IMessage } from '@stomp/stompjs';
+import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { Subject } from 'rxjs';
 import { Message } from '../models/message.model';
@@ -10,7 +11,7 @@ export class WebsocketService {
   private client: Client | null = null;
   private connected = false;
 
-  private groupSubscriptions = new Map<number, any>();
+  private groupSubscriptions = new Map<number, StompSubscription>();
 
   personalMessage$ = new Subject<Message>();
   groupMessage$ = new Subject<{ groupId: number; message: GroupMessage }>();
@@ -22,7 +23,7 @@ export class WebsocketService {
     if (!token) return;
 
     this.client = new Client({
-      webSocketFactory: () => new SockJS('http://localhost:8080/ws'),
+      webSocketFactory: () => new SockJS(`${environment.apiUrl}/ws`),
       connectHeaders: {
         Authorization: `Bearer ${token}`
       },

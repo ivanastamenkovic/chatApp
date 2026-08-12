@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -7,7 +8,7 @@ import { Conversation } from '../models/conversation.model';
   providedIn: 'root'
 })
 export class ConversationService {
-  private apiUrl = 'http://localhost:8080/api/conversations';
+  private apiUrl = `${environment.apiUrl}/api/conversations`;
 
   constructor(private http: HttpClient) {}
 
