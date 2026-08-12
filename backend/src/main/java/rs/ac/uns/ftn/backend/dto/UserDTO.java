@@ -3,9 +3,11 @@ package rs.ac.uns.ftn.backend.dto;
 import lombok.Getter;
 import lombok.Setter;
 import rs.ac.uns.ftn.backend.model.User;
+
 import java.time.LocalDateTime;
 
-@Getter @Setter
+@Getter
+@Setter
 public class UserDTO {
 
     private Long id;
@@ -20,6 +22,7 @@ public class UserDTO {
     private String status;
     private String blockReason;
     private LocalDateTime blockedAt;
+    private LocalDateTime lastActivity;
 
     public static UserDTO fromUser(User user) {
         UserDTO dto = new UserDTO();
@@ -35,6 +38,22 @@ public class UserDTO {
         dto.setStatus(user.getStatus().name());
         dto.setBlockReason(user.getBlockReason());
         dto.setBlockedAt(user.getBlockedAt());
+        dto.setLastActivity(user.getLastActivity());
+        return dto;
+    }
+
+    public static UserDTO fromUserPublicProfile(User user) {
+        UserDTO dto = new UserDTO();
+        dto.setId(user.getId());
+        dto.setUsername(user.getUsername());
+        dto.setFirstName(user.getFirstName());
+        dto.setLastName(user.getLastName());
+        dto.setProfilePicture(user.getProfilePicture());
+        dto.setAbout(user.getAbout());
+        dto.setRole(user.getRole().name());
+        dto.setStatus(user.getStatus().name());
+        dto.setLastActivity(user.getLastActivity());
+        // bez email, phoneNumber, blockReason, blockedAt
         return dto;
     }
 
@@ -46,7 +65,7 @@ public class UserDTO {
         dto.setLastName(user.getLastName());
         dto.setRole(user.getRole().name());
         dto.setStatus(user.getStatus().name());
-        // bez profilePicture
+        // bez profilePicture, about, lastActivity, email, phoneNumber, blockReason, blockedAt
         return dto;
     }
 }

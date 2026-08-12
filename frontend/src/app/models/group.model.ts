@@ -1,5 +1,5 @@
-import { User } from './user.model';
-import { Reaction } from './message.model';
+import { UserSummary } from './user.model';
+import { Reaction, ReplyTo } from './message.model';
 
 export type GroupRole = 'ADMIN' | 'MEMBER';
 
@@ -28,17 +28,12 @@ export interface GroupMessage {
   id: number;
   content: string;
   sentAt: string;
-  sender: User | null;
+  sender: UserSummary | null;
   system: boolean;
   starred: boolean;
   forwarded: boolean;
   reactions: Reaction[];
-  replyTo: {
-    id: number;
-    content: string;
-    senderFirstName: string;
-    senderLastName: string;
-  } | null;
+  replyTo: ReplyTo | null;
   groupId?: number;
   groupName?: string;
   voiceMessageId?: string | null;

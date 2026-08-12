@@ -16,7 +16,7 @@ import { GroupReactionService } from '../../services/group-reaction';
 import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
 import { Group, GroupMessage, GroupMember } from '../../models/group.model';
-import { User } from '../../models/user.model';
+import { User, UserPublicProfile } from '../../models/user.model';
 import { ConversationService } from '../../services/conversation';
 import { MessageService } from '../../services/message';
 import { Conversation } from '../../models/conversation.model';
@@ -330,7 +330,7 @@ export class GroupChat implements OnInit, OnChanges {
     });
   }
 
-  getOtherUser(conv: Conversation): User {
+  getOtherUser(conv: Conversation): UserPublicProfile {
     return conv.user1.username === this.currentUsername ? conv.user2 : conv.user1;
   }
 
