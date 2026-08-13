@@ -53,18 +53,19 @@
           [class.own-message]="msg.sender?.username === currentUsername"
           (click)="$event.stopPropagation()">
 
-          <div class="emoji-picker" [style.display]="openPickerId === msg.id ? 'flex' : 'none'">
-            <div class="emoji-row">
-              <span *ngFor="let e of availableEmojis" (click)="react(msg, e)">{{ e }}</span>
-            </div>
+          <div class="reaction-picker" [style.display]="openReactionId === msg.id ? 'flex' : 'none'">
+            <span *ngFor="let e of availableEmojis" (click)="react(msg, e)">{{ e }}</span>
+          </div>
+
+          <div class="options-menu" [style.display]="openPickerId === msg.id ? 'flex' : 'none'">
             <div class="star-row" (click)="toggleStar(msg)">
               <span class="star-label">{{ msg.starred ? '⭐ Ukloni iz sačuvanih' : '☆ Sačuvaj poruku' }}</span>
             </div>
             <div class="star-row" (click)="setReply(msg)">
               <span class="star-label">↩ Odgovori</span>
             </div>
-            <div class="star-row" (click)="forward(msg)">
-              <span class="star-label">↪ Prosledi</span>
+            <div class="star-row" (click)="openForwardModal(msg)">
+              <span class="star-label">↪ Prosleđi</span>
             </div>
             <div class="star-row delete-row" (click)="deleteMessage(msg)">
               <span class="star-label">🗑 Obriši</span>
@@ -90,7 +91,17 @@
             <p class="content">{{ msg.content }}</p>
           </ng-template>
 
-          <button class="msg-options-btn" (click)="openPicker(msg.id); $event.stopPropagation()" title="Opcije">⋮</button>
+          <div class="message-toolbar" (click)="$event.stopPropagation()">
+            <button class="msg-react-btn" (click)="openReactionPicker(msg.id)" title="Reaguj">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                <line x1="15" y1="9" x2="15.01" y2="9"></line>
+              </svg>
+            </button>
+            <button class="msg-options-btn" (click)="openPicker(msg.id)" title="Opcije">⋮</button>
+          </div>
 
           <div class="reactions" *ngIf="msg.reactions && msg.reactions.length > 0">
             <span
