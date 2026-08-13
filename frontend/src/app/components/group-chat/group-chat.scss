@@ -162,22 +162,49 @@
     }
   }
 
-  .msg-options-btn {
+  .message-toolbar {
     position: absolute;
     top: 50%;
+    right: -68px;
     transform: translateY(-50%);
-    right: -26px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: none;
+    border-radius: 20px;
+    padding: 3px;
+    box-shadow: none;
+    z-index: 5;
+  }
+
+  .msg-react-btn,
+  .msg-options-btn {
     background: transparent;
     border: none;
-    color: #333;
     cursor: pointer;
-    font-size: 1.15rem;
-    padding: 2px 4px;
-    line-height: 1;
-    border-radius: 4px;
-    transition: 0.15s, color 0.15s;
+    color: #777;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
 
-    &:hover { background: rgba(0,0,0,0.06); color: #333; }
+    &:hover { background: #f0f0f0; color: #333; }
+  }
+
+  .msg-react-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .msg-options-btn {
+    font-size: 1.15rem;
+    line-height: 1;
   }
 
   .message-meta {
@@ -190,12 +217,38 @@
 
   .time { font-size: 0.7rem; color: #999; }
 
-  .emoji-picker {
+  .reaction-picker {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 6px;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    z-index: 10;
+    padding: 4px 8px;
+    gap: 4px;
+    white-space: nowrap;
+
+    span {
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 2px;
+      border-radius: 4px;
+      transition: transform 0.1s;
+      &:hover { transform: scale(1.3); }
+    }
+  }
+
+  .options-menu {
     flex-direction: column;
     position: absolute;
-    top: -70px;
+    top: 100%;
     left: 100%;
     margin-left: 6px;
+    margin-top: 6px;
     background: white;
     border: 1px solid #e0e0e0;
     border-radius: 12px;
@@ -203,23 +256,6 @@
     z-index: 10;
     overflow: hidden;
     min-width: max-content;
-
-    .emoji-row {
-      display: flex;
-      padding: 4px 8px;
-      gap: 4px;
-      border-bottom: 1px solid #f0f0f0;
-      white-space: nowrap;
-
-      span {
-        cursor: pointer;
-        font-size: 1.1rem;
-        padding: 2px;
-        border-radius: 4px;
-        transition: transform 0.1s;
-        &:hover { transform: scale(1.3); }
-      }
-    }
 
     .star-row {
       display: flex;
@@ -300,17 +336,24 @@
     .forwarded-label { color: rgba(255,255,255,0.7); }
     .time { color: #e8edf5; }
     .sender-name { color: rgba(255,255,255,0.85); }
-    .emoji-picker {
-      left: auto;
-      right: 100%;
-      margin-right: 6px;
-      }
 
     .voice-message .voice-duration { color: rgba(255,255,255,0.75); }
 
-    .msg-options-btn {
+    .message-toolbar {
       right: auto;
-      left: -26px;
+      left: -68px;
+    }
+
+    .reaction-picker {
+      left: auto;
+      right: 0;
+    }
+
+    .options-menu {
+      left: auto;
+      right: 100%;
+      margin-right: 6px;
+      margin-left: 0;
     }
 
     .reaction.reacted {

@@ -54,6 +54,7 @@ export class Chat implements OnInit, OnDestroy {
   profileMenuOpen = false;
 
   openPickerId: number | null = null;
+  openReactionId: number | null = null;
   availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 
   replyingTo: Message | null = null;
@@ -160,10 +161,17 @@ export class Chat implements OnInit, OnDestroy {
 
   openPicker(msgId: number): void {
     this.openPickerId = this.openPickerId === msgId ? null : msgId;
+    this.openReactionId = null;
+  }
+
+  openReactionPicker(msgId: number): void {
+    this.openReactionId = this.openReactionId === msgId ? null : msgId;
+    this.openPickerId = null;
   }
 
   closePicker(): void {
     this.openPickerId = null;
+    this.openReactionId = null;
   }
 
   toggleProfileMenu(): void {
@@ -320,6 +328,7 @@ export class Chat implements OnInit, OnDestroy {
       next: (reactions) => {
         msg.reactions = reactions;
         this.openPickerId = null;
+        this.openReactionId = null;
         this.cdr.detectChanges();
       },
       error: (err) => console.error(err)

@@ -46,6 +46,7 @@ export class GroupChat implements OnInit, OnChanges {
   messageSearchQuery = '';
 
   openPickerId: number | null = null;
+  openReactionId: number | null = null;
   replyingTo: GroupMessage | null = null;
 
   availableEmojis = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
@@ -159,10 +160,17 @@ export class GroupChat implements OnInit, OnChanges {
 
   openPicker(msgId: number): void {
     this.openPickerId = this.openPickerId === msgId ? null : msgId;
+    this.openReactionId = null;
+  }
+
+  openReactionPicker(msgId: number): void {
+    this.openReactionId = this.openReactionId === msgId ? null : msgId;
+    this.openPickerId = null;
   }
 
   closePicker(): void {
     this.openPickerId = null;
+    this.openReactionId = null;
   }
 
   setReply(msg: GroupMessage): void {
@@ -293,6 +301,7 @@ export class GroupChat implements OnInit, OnChanges {
       next: (reactions) => {
         msg.reactions = reactions;
         this.openPickerId = null;
+        this.openReactionId = null;
         this.cdr.detectChanges();
       },
       error: (err) => console.error(err)
