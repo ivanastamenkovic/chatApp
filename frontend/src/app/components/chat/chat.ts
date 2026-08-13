@@ -18,6 +18,7 @@ import { VoiceService } from '../../services/voice';
 import {VoiceMessageUploadResponse} from '../../models/voice-message.model';
 import { ActivatedRoute } from '@angular/router';
 import { WebsocketService } from '../../services/websocket';
+import { VoiceRecorderService } from '../../services/voice-recorder';
 
 @Component({
   selector: 'app-chat',
@@ -67,12 +68,6 @@ export class Chat implements OnInit, OnDestroy {
   activeGroup: Group | null = null;
   showCreateGroupModal = false;
 
-  isRecording = false;
-  recordingSeconds = 0;
-  private mediaRecorder: MediaRecorder | null = null;
-  private audioChunks: Blob[] = [];
-  private recordingTimer: any = null;
-
   constructor(
     private conversationService: ConversationService,
     private messageService: MessageService,
@@ -81,6 +76,7 @@ export class Chat implements OnInit, OnDestroy {
     private reactionService: ReactionService,
     private groupService: GroupService,
     private voiceService: VoiceService,
+    private voiceRecorder: VoiceRecorderService,
     private router: Router,
     private route: ActivatedRoute,
     private websocketService: WebsocketService,
@@ -113,6 +109,8 @@ export class Chat implements OnInit, OnDestroy {
     this.websocketService.personalMessage$.subscribe(message => {
       this.handleIncomingMessage(message);
     });
+
+    this.voiceRecorder.tick$.subscribe(() => this.cdr.detectChanges());
   }
 
   ngOnDestroy(): void {
@@ -202,6 +200,14 @@ export class Chat implements OnInit, OnDestroy {
     return conversation.user1.username === this.currentUsername
       ? conversation.user2
       : conversation.user1;
+  }
+
+  get isRecording(): boolean {
+    return this.voiceRecorder.isRecording;
+  }
+
+  get recordingSeconds(): number {
+    return this.voiceRecorder.recordingSeconds;
   }
 
   get filteredConversations(): Conversation[] {
@@ -540,27 +546,7 @@ export class Chat implements OnInit, OnDestroy {
 
   async startRecording(): Promise<void> {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.audioChunks = [];
-      this.mediaRecorder = new MediaRecorder(stream);
-
-      this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          this.audioChunks.push(event.data);
-        }
-      };
-
-      this.mediaRecorder.onstop = () => {
-        stream.getTracks().forEach(track => track.stop());
-      };
-
-      this.mediaRecorder.start();
-      this.isRecording = true;
-      this.recordingSeconds = 0;
-      this.recordingTimer = setInterval(() => {
-        this.recordingSeconds++;
-        this.cdr.detectChanges();
-      }, 1000);
+      await this.voiceRecorder.start();
       this.cdr.detectChanges();
     } catch (err: any) {
       console.error('Ne mogu da pristupim mikrofonu:', err);
@@ -569,28 +555,17 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   cancelRecording(): void {
-    if (this.mediaRecorder && this.isRecording) {
-      this.mediaRecorder.onstop = () => {
-        this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
-      };
-      this.mediaRecorder.stop();
-    }
-    this.resetRecordingState();
+    this.voiceRecorder.cancel();
+    this.cdr.detectChanges();
   }
 
   stopAndSendRecording(): void {
-    if (!this.mediaRecorder || !this.isRecording || !this.activeConversation) return;
-
+    if (!this.activeConversation) return;
     const conversationId = this.activeConversation.id;
-    const durationSeconds = this.recordingSeconds;
+    const otherUser = this.getOtherUser(this.activeConversation);
 
-    this.mediaRecorder.onstop = () => {
-      this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
-
-      const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
-      const otherUser = this.getOtherUser(this.activeConversation!);
-
-      this.voiceService.upload(audioBlob, durationSeconds, otherUser.username).subscribe({
+    this.voiceRecorder.stopAndGetBlob().then(({ blob, durationSeconds }) => {
+      this.voiceService.upload(blob, durationSeconds, otherUser.username).subscribe({
         next: (voiceMsg) => {
           this.messageService.sendMessage(
             conversationId,
@@ -613,19 +588,8 @@ export class Chat implements OnInit, OnDestroy {
         },
         error: (err: any) => console.error('Upload glasovne poruke nije uspeo:', err)
       });
-    };
+    }).catch((err) => console.error('Greška pri zaustavljanju snimanja:', err));
 
-    this.mediaRecorder.stop();
-    this.resetRecordingState();
-  }
-
-  private resetRecordingState(): void {
-    this.isRecording = false;
-    this.recordingSeconds = 0;
-    if (this.recordingTimer) {
-      clearInterval(this.recordingTimer);
-      this.recordingTimer = null;
-    }
     this.cdr.detectChanges();
   }
 
