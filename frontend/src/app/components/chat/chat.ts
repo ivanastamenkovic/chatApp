@@ -511,8 +511,14 @@ export class Chat implements OnInit, OnDestroy {
 
   onGroupCreated(group: Group): void {
     this.showCreateGroupModal = false;
-    this.loadGroups();
-    this.openGroup(group);
+    this.groupService.getMyGroups().subscribe({
+      next: (data) => {
+        this.groups = data;
+        const created = data.find(g => g.id === group.id) ?? group;
+        this.openGroup(created);
+      },
+      error: (err) => console.error(err)
+    });
   }
 
   onGroupUpdated(group: Group): void {
