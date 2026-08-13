@@ -1,61 +1,34 @@
 package rs.ac.uns.ftn.backend.model;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
-
 import com.fasterxml.jackson.annotation.JsonBackReference;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import jakarta.persistence.AssociationOverride;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "messages")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-public class Message {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false)
-    private String content;
-
-    private LocalDateTime sentAt;
+@AssociationOverride(name = "sender", joinColumns = @JoinColumn(name = "sender_id", nullable = false))
+public class Message extends AbstractMessage {
 
     @Enumerated(EnumType.STRING)
     private MessageStatus status;
-
-    @ManyToOne
-    @JoinColumn(name = "sender_id", nullable = false)
-    private User sender;
 
     @ManyToOne
     @JoinColumn(name = "conversation_id", nullable = false)
     @JsonBackReference
     private Conversation conversation;
 
-    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private List<Reaction> reactions = new ArrayList<>();
-
     @ManyToOne
     @JoinColumn(name = "reply_to_id")
     private Message replyTo;
-
-    private boolean starred;
-
-    @Column(nullable = false)
-    private boolean forwarded = false;
-
-    @Column
-    private String voiceMessageId;
-
-    @Column
-    private Integer voiceDurationSeconds;
 }

@@ -6,13 +6,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import rs.ac.uns.ftn.backend.dto.MessageDTO;
-import rs.ac.uns.ftn.backend.model.Message;
 import rs.ac.uns.ftn.backend.model.User;
 import rs.ac.uns.ftn.backend.service.AuthenticatedUserResolver;
 import rs.ac.uns.ftn.backend.service.MessageService;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -32,9 +30,9 @@ public class MessageController {
             @RequestParam(required = false) Integer voiceDurationSeconds,
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = userResolver.resolve(userDetails);
-        Message message = messageService.sendMessage(
+        MessageDTO message = messageService.sendMessage(
                 user.getId(), conversationId, content, replyToId, forwarded, voiceMessageId, voiceDurationSeconds);
-        return ResponseEntity.ok(MessageDTO.fromMessage(message, user.getId()));
+        return ResponseEntity.ok(message);
     }
 
     @GetMapping("/{conversationId}")
@@ -42,11 +40,7 @@ public class MessageController {
             @PathVariable Long conversationId,
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = userResolver.resolve(userDetails);
-        List<Message> messages = messageService.getMessages(conversationId, user.getId());
-        List<MessageDTO> dtos = messages.stream()
-                .map(m -> MessageDTO.fromMessage(m, user.getId()))
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(messageService.getMessages(conversationId, user.getId()));
     }
 
     @PutMapping("/read/{conversationId}")
@@ -71,19 +65,14 @@ public class MessageController {
             @PathVariable Long messageId,
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = userResolver.resolve(userDetails);
-        Message message = messageService.toggleStar(messageId, user.getId());
-        return ResponseEntity.ok(MessageDTO.fromMessage(message, user.getId()));
+        return ResponseEntity.ok(messageService.toggleStar(messageId, user.getId()));
     }
 
     @GetMapping("/starred")
     public ResponseEntity<List<MessageDTO>> getStarredMessages(
             @AuthenticationPrincipal UserDetails userDetails) {
         User user = userResolver.resolve(userDetails);
-        List<Message> messages = messageService.getStarredMessages(user.getId());
-        List<MessageDTO> dtos = messages.stream()
-                .map(m -> MessageDTO.fromMessage(m, user.getId()))
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(messageService.getStarredMessages(user.getId()));
     }
 
     @DeleteMapping("/{messageId}")
