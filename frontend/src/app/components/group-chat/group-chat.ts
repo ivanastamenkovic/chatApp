@@ -183,7 +183,10 @@ export class GroupChat implements OnInit, OnChanges {
       this.replyingTo?.id
     ).subscribe({
       next: (message) => {
-        this.messages.push(message);
+        const alreadyExists = this.messages.some(m => m.id === message.id);
+        if (!alreadyExists) {
+          this.messages.push(message);
+        }
         this.newMessageText = '';
         this.replyingTo = null;
         this.cdr.detectChanges();
@@ -254,7 +257,10 @@ export class GroupChat implements OnInit, OnChanges {
             voiceMsg.durationSeconds
           ).subscribe({
             next: (message) => {
-              this.messages.push(message);
+              const alreadyExists = this.messages.some(m => m.id === message.id);
+              if (!alreadyExists) {
+                this.messages.push(message);
+              }
               this.cdr.detectChanges();
             },
             error: (err: any) => console.error(err)
