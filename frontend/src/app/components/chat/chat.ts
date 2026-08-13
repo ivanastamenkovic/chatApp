@@ -288,6 +288,7 @@ export class Chat implements OnInit, OnDestroy {
     this.activeConversation = null;
     this.activeGroup = group;
     this.openPickerId = null;
+    this.cdr.detectChanges();
   }
 
   setReply(msg: Message): void {
