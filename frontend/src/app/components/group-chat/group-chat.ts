@@ -23,6 +23,7 @@ import { Conversation } from '../../models/conversation.model';
 import { VoiceService } from '../../services/voice';
 import { VoiceMessageUploadResponse } from '../../models/voice-message.model';
 import { WebsocketService } from '../../services/websocket';
+import { VoiceRecorderService } from '../../services/voice-recorder';
 
 @Component({
   selector: 'app-group-chat',
@@ -67,12 +68,6 @@ export class GroupChat implements OnInit, OnChanges {
 
   currentUsername: string | null = null;
 
-  isRecording = false;
-  recordingSeconds = 0;
-  private mediaRecorder: MediaRecorder | null = null;
-  private audioChunks: Blob[] = [];
-  private recordingTimer: any = null;
-
   constructor(
     private groupService: GroupService,
     private groupReactionService: GroupReactionService,
@@ -81,6 +76,7 @@ export class GroupChat implements OnInit, OnChanges {
     private conversationService: ConversationService,
     private messageService: MessageService,
     private voiceService: VoiceService,
+    private voiceRecorder: VoiceRecorderService,
     private websocketService: WebsocketService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -95,6 +91,8 @@ export class GroupChat implements OnInit, OnChanges {
         }
       }
     });
+
+    this.voiceRecorder.tick$.subscribe(() => this.cdr.detectChanges());
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -139,6 +137,14 @@ export class GroupChat implements OnInit, OnChanges {
   get inviteLink(): string {
     if (!this.activeGroup?.inviteCode) return '';
     return `${window.location.origin}/join/${this.activeGroup.inviteCode}`;
+  }
+
+  get isRecording(): boolean {
+    return this.voiceRecorder.isRecording;
+  }
+
+  get recordingSeconds(): number {
+    return this.voiceRecorder.recordingSeconds;
   }
 
   loadMessages(): void {
@@ -205,27 +211,7 @@ export class GroupChat implements OnInit, OnChanges {
 
   async startRecording(): Promise<void> {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      this.audioChunks = [];
-      this.mediaRecorder = new MediaRecorder(stream);
-
-      this.mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          this.audioChunks.push(event.data);
-        }
-      };
-
-      this.mediaRecorder.onstop = () => {
-        stream.getTracks().forEach(track => track.stop());
-      };
-
-      this.mediaRecorder.start();
-      this.isRecording = true;
-      this.recordingSeconds = 0;
-      this.recordingTimer = setInterval(() => {
-        this.recordingSeconds++;
-        this.cdr.detectChanges();
-      }, 1000);
+      await this.voiceRecorder.start();
       this.cdr.detectChanges();
     } catch (err: any) {
       console.error('Ne mogu da pristupim mikrofonu:', err);
@@ -234,27 +220,16 @@ export class GroupChat implements OnInit, OnChanges {
   }
 
   cancelRecording(): void {
-    if (this.mediaRecorder && this.isRecording) {
-      this.mediaRecorder.onstop = () => {
-        this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
-      };
-      this.mediaRecorder.stop();
-    }
-    this.resetRecordingState();
+    this.voiceRecorder.cancel();
+    this.cdr.detectChanges();
   }
 
   stopAndSendRecording(): void {
-    if (!this.mediaRecorder || !this.isRecording || !this.activeGroup) return;
-
+    if (!this.activeGroup) return;
     const groupId = this.activeGroup.id;
-    const durationSeconds = this.recordingSeconds;
 
-    this.mediaRecorder.onstop = () => {
-      this.mediaRecorder?.stream.getTracks().forEach(track => track.stop());
-
-      const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
-
-      this.voiceService.upload(audioBlob, durationSeconds, undefined, groupId).subscribe({
+    this.voiceRecorder.stopAndGetBlob().then(({ blob, durationSeconds }) => {
+      this.voiceService.upload(blob, durationSeconds, undefined, groupId).subscribe({
         next: (voiceMsg: VoiceMessageUploadResponse) => {
           this.groupService.sendMessage(
             groupId,
@@ -276,19 +251,8 @@ export class GroupChat implements OnInit, OnChanges {
         },
         error: (err: any) => console.error('Upload glasovne poruke nije uspeo:', err)
       });
-    };
+    }).catch((err) => console.error('Greška pri zaustavljanju snimanja:', err));
 
-    this.mediaRecorder.stop();
-    this.resetRecordingState();
-  }
-
-  private resetRecordingState(): void {
-    this.isRecording = false;
-    this.recordingSeconds = 0;
-    if (this.recordingTimer) {
-      clearInterval(this.recordingTimer);
-      this.recordingTimer = null;
-    }
     this.cdr.detectChanges();
   }
 
