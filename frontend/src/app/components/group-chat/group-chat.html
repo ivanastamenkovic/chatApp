@@ -208,7 +208,7 @@
 
           <div class="member-actions" *ngIf="isAdmin && member.username !== currentUsername">
             <button class="icon-btn" (click)="toggleAdmin(member)" [title]="member.role === 'ADMIN' ? 'Oduzmi administratorska prava' : 'Postavi za administratora'">
-              {{ member.role === 'ADMIN' ? '👑' : '➕👑' }}
+              {{ member.role === 'ADMIN' ? '➖👑' : '➕👑' }}
             </button>
             <button class="icon-btn" (click)="removeMember(member)" title="Ukloni iz grupe">✕</button>
           </div>
