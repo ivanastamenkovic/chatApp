@@ -61,9 +61,13 @@ public class VoiceMessageService {
             return;
         }
 
-        fileStorageService.delete(vm.getStoredFileName());
         vm.setDeleted(true);
         voiceMessageRepository.save(vm);
+
+        boolean stillReferenced = voiceMessageRepository.existsByStoredFileNameAndDeletedFalse(vm.getStoredFileName());
+        if (!stillReferenced) {
+            fileStorageService.delete(vm.getStoredFileName());
+        }
     }
 
     public void assertAccess(VoiceMessage vm, String username, String rawToken) {
