@@ -15,10 +15,12 @@ import { Group } from '../../models/group.model';
 import { CreateGroup } from '../create-group/create-group';
 import { GroupChat } from '../group-chat/group-chat';
 import { VoiceService } from '../../services/voice';
-import {VoiceMessageUploadResponse} from '../../models/voice-message.model';
 import { ActivatedRoute } from '@angular/router';
 import { WebsocketService } from '../../services/websocket';
 import { VoiceRecorderService } from '../../services/voice-recorder';
+import { ForwardService, ForwardTarget } from '../../services/forward';
+import { getOtherParticipant } from '../../utils/conversation.util';
+import { buildForwardItems, ForwardListItem } from '../../utils/forward.util';
 
 @Component({
   selector: 'app-chat',
@@ -77,6 +79,7 @@ export class Chat implements OnInit, OnDestroy {
     private groupService: GroupService,
     private voiceService: VoiceService,
     private voiceRecorder: VoiceRecorderService,
+    private forwardService: ForwardService,
     private router: Router,
     private route: ActivatedRoute,
     private websocketService: WebsocketService,
@@ -197,9 +200,7 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   getOtherUser(conversation: Conversation): UserPublicProfile {
-    return conversation.user1.username === this.currentUsername
-      ? conversation.user2
-      : conversation.user1;
+    return getOtherParticipant(conversation, this.currentUsername);
   }
 
   get isRecording(): boolean {
@@ -401,31 +402,8 @@ export class Chat implements OnInit, OnDestroy {
     });
   }
 
-  get filteredForwardItems(): { type: 'conversation' | 'group'; id: number; name: string; picture: string; initials: string }[] {
-    const convItems = this.conversations.map(conv => {
-      const other = this.getOtherUser(conv);
-      return {
-        type: 'conversation' as const,
-        id: conv.id,
-        name: `${other.firstName} ${other.lastName}`,
-        picture: other.profilePicture || '',
-        initials: `${other.firstName[0] ?? ''}${other.lastName[0] ?? ''}`.toUpperCase()
-      };
-    });
-
-    const groupItems = this.groups.map(group => ({
-      type: 'group' as const,
-      id: group.id,
-      name: group.name,
-      picture: group.picture || '',
-      initials: group.name[0]?.toUpperCase() ?? ''
-    }));
-
-    const all = [...convItems, ...groupItems];
-
-    const q = this.forwardSearch.toLowerCase().trim();
-    if (!q) return all;
-    return all.filter(item => item.name.toLowerCase().includes(q));
+  get filteredForwardItems(): ForwardListItem[] {
+    return buildForwardItems(this.conversations, this.groups, this.currentUsername, this.forwardSearch);
   }
 
   openForwardModal(msg: Message): void {
@@ -441,7 +419,7 @@ export class Chat implements OnInit, OnDestroy {
     this.forwardSearch = '';
   }
 
-  forwardToItem(item: { type: 'conversation' | 'group'; id: number }): void {
+  forwardToItem(item: ForwardTarget): void {
     if (!this.forwardMessage) return;
 
     if (this.forwardMessage.voiceMessageId) {
@@ -449,60 +427,30 @@ export class Chat implements OnInit, OnDestroy {
       return;
     }
 
-    const content = this.forwardMessage.content;
-
-    if (item.type === 'conversation') {
-      this.messageService.sendMessage(item.id, content, undefined, true).subscribe({
-        next: () => {
-          this.closeForwardModal();
-          this.loadConversations();
-          this.loadGroups();
-        },
-        error: (err: any) => console.error(err)
-      });
-    } else {
-      this.groupService.sendMessage(item.id, content, undefined, true).subscribe({
-        next: () => {
-          this.closeForwardModal();
-          this.loadConversations();
-          this.loadGroups();
-        },
-        error: (err: any) => console.error(err)
-      });
-    }
+    this.forwardService.forwardText(item, this.forwardMessage.content).subscribe({
+      next: () => {
+        this.closeForwardModal();
+        this.loadConversations();
+        this.loadGroups();
+      },
+      error: (err: any) => console.error(err)
+    });
   }
 
-  private forwardVoiceMessage(item: { type: 'conversation' | 'group'; id: number }): void {
+  private forwardVoiceMessage(item: ForwardTarget): void {
     if (!this.forwardMessage?.voiceMessageId) return;
 
     const targetReceiverUsername = item.type === 'conversation'
-      ? this.getOtherUser(this.conversations.find(c => c.id === item.id)!).username
+      ? getOtherParticipant(this.conversations.find(c => c.id === item.id)!, this.currentUsername).username
       : undefined;
-    const targetGroupId = item.type === 'group' ? item.id : undefined;
 
-    this.voiceService.clone(this.forwardMessage.voiceMessageId, targetReceiverUsername, targetGroupId).subscribe({
-      next: (cloned: VoiceMessageUploadResponse) => {
-        if (item.type === 'conversation') {
-          this.messageService.sendMessage(item.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds).subscribe({
-            next: () => {
-              this.closeForwardModal();
-              this.loadConversations();
-              this.loadGroups();
-            },
-            error: (err: any) => console.error(err)
-          });
-        } else {
-          this.groupService.sendMessage(item.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds).subscribe({
-            next: () => {
-              this.closeForwardModal();
-              this.loadConversations();
-              this.loadGroups();
-            },
-            error: (err: any) => console.error(err)
-          });
-        }
+    this.forwardService.forwardVoice(item, this.forwardMessage.voiceMessageId, targetReceiverUsername).subscribe({
+      next: () => {
+        this.closeForwardModal();
+        this.loadConversations();
+        this.loadGroups();
       },
-      error: (err: any) => console.error('Prosledjivanje glasovne poruke nije uspelo:', err)
+      error: (err: any) => console.error('Prosleđivanje glasovne poruke nije uspelo:', err)
     });
   }
 
@@ -534,7 +482,7 @@ export class Chat implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  trackByForwardItem(index: number, item: { type: 'conversation' | 'group'; id: number }): string {
+  trackByForwardItem(index: number, item: ForwardTarget): string {
     return `${item.type}-${item.id}`;
   }
 
@@ -602,9 +550,16 @@ export class Chat implements OnInit, OnDestroy {
 
     this.messageService.deleteMessage(msg.id).subscribe({
       next: () => {
-        this.messages = this.messages.filter(m => m.id !== msg.id);
         this.openPickerId = null;
-        this.cdr.detectChanges();
+        if (this.activeConversation) {
+          this.messageService.getMessages(this.activeConversation.id).subscribe({
+            next: (data) => {
+              this.messages = data;
+              this.cdr.detectChanges();
+            },
+            error: (err) => console.error(err)
+          });
+        }
         this.loadConversations();
       },
       error: (err: any) => console.error(err)

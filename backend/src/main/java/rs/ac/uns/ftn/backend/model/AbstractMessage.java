@@ -42,4 +42,7 @@ public abstract class AbstractMessage {
 
     @Column
     private Integer voiceDurationSeconds;
+
+    @Column(nullable = false)
+    private boolean deleted = false;
 }

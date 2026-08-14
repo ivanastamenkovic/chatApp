@@ -12,7 +12,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<String> handleDataIntegrityViolation(DataIntegrityViolationException e) {
-        return ResponseEntity.badRequest().body("Podatak koji unosite mora biti jedinstven (npr. korisničko ime, email ili broj telefona).");
+        String rootMessage = e.getMostSpecificCause().getMessage();
+        return ResponseEntity.badRequest().body("Greška u bazi podataka: " + rootMessage);
     }
 
     @ExceptionHandler(RuntimeException.class)
