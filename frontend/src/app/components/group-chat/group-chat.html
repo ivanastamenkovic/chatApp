@@ -221,12 +221,15 @@
             [(ngModel)]="memberSearch"
             (input)="onMemberSearch()" />
 
-          <div class="member-search-results" *ngIf="memberSearchResults.length > 0">
-            <div class="member-result" *ngFor="let user of memberSearchResults" (click)="addMember(user)">
-              <div class="avatar small">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
-              <span>{{ user.firstName }} {{ user.lastName }}</span>
-              <span class="add-icon">+</span>
+          <div class="member-result" *ngFor="let user of memberSearchResults" (click)="addMember(user)">
+            <div class="avatar small">
+              <img *ngIf="user.profilePicture"
+                   [src]="user.profilePicture"
+                   style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+              <span *ngIf="!user.profilePicture">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
             </div>
+            <span>{{ user.firstName }} {{ user.lastName }}</span>
+            <span class="add-icon">+</span>
           </div>
         </div>
       </div>
