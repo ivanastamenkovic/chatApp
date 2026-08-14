@@ -13,10 +13,13 @@ import java.util.List;
 public interface GroupMessageRepository extends JpaRepository<GroupMessage, Long> {
 
     List<GroupMessage> findByGroupIdOrderBySentAtAsc(Long groupId);
+
+    List<GroupMessage> findByGroupIdAndDeletedFalseOrderBySentAtAsc(Long groupId);
+
     long countBySystemFalseAndSentAtBetween(LocalDateTime start, LocalDateTime end);
 
     @Query("SELECT gm FROM GroupMessage gm JOIN gm.group.members mem WHERE " +
-            "gm.starred = true AND mem.user.id = :userId " +
+            "gm.starred = true AND gm.deleted = false AND mem.user.id = :userId " +
             "ORDER BY gm.sentAt DESC")
     List<GroupMessage> findStarredByUserId(@Param("userId") Long userId);
 

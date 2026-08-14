@@ -82,7 +82,7 @@ public class GroupService {
     }
 
     public List<GroupMessageDTO> getMessages(Long groupId, Long userId) {
-        return groupMessageRepository.findByGroupIdOrderBySentAtAsc(groupId).stream()
+        return groupMessageRepository.findByGroupIdAndDeletedFalseOrderBySentAtAsc(groupId).stream()
                 .map(msg -> GroupMessageDTO.fromMessage(msg, groupReactionService.getReactionDTOs(msg.getId(), userId)))
                 .collect(Collectors.toList());
     }
@@ -255,7 +255,8 @@ public class GroupService {
             voiceFileClient.deleteVoiceFile(message.getVoiceMessageId(), rawToken);
         }
 
-        groupMessageRepository.delete(message);
+        message.setDeleted(true);
+        groupMessageRepository.save(message);
     }
 
     public void deleteGroup(Long groupId, Long userId, String rawToken) {

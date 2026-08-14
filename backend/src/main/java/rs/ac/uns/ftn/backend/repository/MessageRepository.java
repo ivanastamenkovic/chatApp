@@ -15,17 +15,20 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     List<Message> findByConversationIdOrderBySentAtAsc(Long conversationId);
 
+    List<Message> findByConversationIdAndDeletedFalseOrderBySentAtAsc(Long conversationId);
+
     long countBySentAtBetween(LocalDateTime start, LocalDateTime end);
 
     @Query("SELECT COUNT(m) FROM Message m WHERE " +
             "m.conversation.id = :conversationId AND " +
             "m.sender.id != :userId AND " +
-            "m.status != :status")
+            "m.status != :status AND " +
+            "m.deleted = false")
     Long countUnreadMessages(@Param("conversationId") Long conversationId,
                              @Param("userId") Long userId,
                              @Param("status") MessageStatus status);
 
-    @Query("SELECT m FROM Message m WHERE m.starred = true AND " +
+    @Query("SELECT m FROM Message m WHERE m.starred = true AND m.deleted = false AND " +
             "(m.conversation.user1.id = :userId OR m.conversation.user2.id = :userId) " +
             "ORDER BY m.sentAt DESC")
     List<Message> findStarredByUserId(@Param("userId") Long userId);

@@ -69,7 +69,7 @@ public class MessageService {
     }
 
     public List<MessageDTO> getMessages(Long conversationId, Long userId) {
-        List<Message> messages = messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+        List<Message> messages = messageRepository.findByConversationIdAndDeletedFalseOrderBySentAtAsc(conversationId);
 
         messages.stream()
                 .filter(m -> !m.getSender().getId().equals(userId)
@@ -89,7 +89,7 @@ public class MessageService {
     }
 
     public void markAsRead(Long conversationId, Long userId) {
-        List<Message> messages = messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+        List<Message> messages = messageRepository.findByConversationIdAndDeletedFalseOrderBySentAtAsc(conversationId);
 
         messages.stream()
                 .filter(m -> !m.getSender().getId().equals(userId)
@@ -121,7 +121,8 @@ public class MessageService {
             voiceFileClient.deleteVoiceFile(message.getVoiceMessageId(), rawToken);
         }
 
-        messageRepository.delete(message);
+        message.setDeleted(true);
+        messageRepository.save(message);
     }
 
     private MessageDTO toDTO(Message message, Long currentUserId) {
