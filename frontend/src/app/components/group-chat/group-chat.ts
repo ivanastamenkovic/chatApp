@@ -26,6 +26,7 @@ import { VoiceRecorderService } from '../../services/voice-recorder';
 import { ForwardService, ForwardTarget } from '../../services/forward';
 import { getOtherParticipant } from '../../utils/conversation.util';
 import { buildForwardItems, ForwardListItem } from '../../utils/forward.util';
+import { readFileAsDataUrl } from '../../utils/file.util';
 
 @Component({
   selector: 'app-group-chat',
@@ -393,12 +394,11 @@ export class GroupChat implements OnInit, OnChanges {
     if (!this.isAdmin) return;
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.editPicture = reader.result as string;
+
+    readFileAsDataUrl(file).then(dataUrl => {
+      this.editPicture = dataUrl;
       this.cdr.detectChanges();
-    };
-    reader.readAsDataURL(file);
+    });
   }
 
   saveGroupInfo(): void {
