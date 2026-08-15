@@ -5,6 +5,7 @@ import { GroupService } from '../../services/group';
 import { UserService } from '../../services/user';
 import { Group } from '../../models/group.model';
 import { User } from '../../models/user.model';
+import { readFileAsDataUrl } from '../../utils/file.util';
 
 @Component({
   selector: 'app-create-group',
@@ -34,12 +35,11 @@ export class CreateGroup {
   onFileSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.picture = reader.result as string;
+
+    readFileAsDataUrl(file).then(dataUrl => {
+      this.picture = dataUrl;
       this.cdr.detectChanges();
-    };
-    reader.readAsDataURL(file);
+    });
   }
 
   onMemberSearch(): void {

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../services/user';
 import { AuthService } from '../../services/auth';
+import { readFileAsDataUrl } from '../../utils/file.util';
 
 @Component({
   selector: 'app-profile',
@@ -56,12 +57,10 @@ export class Profile implements OnInit {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.profilePicture = reader.result as string;
+    readFileAsDataUrl(file).then(dataUrl => {
+      this.profilePicture = dataUrl;
       this.cdr.detectChanges();
-    };
-    reader.readAsDataURL(file);
+    });
   }
 
   saveProfile(): void {
