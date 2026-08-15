@@ -7,8 +7,28 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Comparator;
+import java.util.Map;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Map<String, Integer> FIELD_ORDER = Map.of(
+            "username", 0,
+            "password", 1,
+            "firstName", 2,
+            "lastName", 3,
+            "email", 4
+    );
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidationException(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .min(Comparator.comparing(fieldError -> FIELD_ORDER.getOrDefault(fieldError.getField(), Integer.MAX_VALUE)))
+                .map(FieldError::getDefaultMessage)
+                .orElse("Neispravni podaci.");
+        return ResponseEntity.badRequest().body(message);
+    }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<String> handleDataIntegrityViolation(DataIntegrityViolationException e) {
@@ -19,14 +39,5 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<String> handleValidationException(MethodArgumentNotValidException e) {
-        String message = e.getBindingResult().getFieldErrors().stream()
-                .findFirst()
-                .map(FieldError::getDefaultMessage)
-                .orElse("Neispravni podaci.");
-        return ResponseEntity.badRequest().body(message);
     }
 }
