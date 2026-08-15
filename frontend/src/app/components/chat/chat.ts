@@ -37,6 +37,7 @@ export class Chat implements OnInit, OnDestroy {
 
   messageSearchOpen = false;
   messageSearchQuery = '';
+  conversationInfoOpen = false;
 
   searchQuery = '';
   searchResults: User[] = [];
@@ -281,6 +282,7 @@ export class Chat implements OnInit, OnDestroy {
     this.activeConversation = conversation;
     conversation.unreadCount = 0;
     this.openPickerId = null;
+    this.conversationInfoOpen = false;
 
     this.messageService.getMessages(conversation.id).subscribe({
       next: (data) => {
@@ -372,6 +374,10 @@ export class Chat implements OnInit, OnDestroy {
 
   onMessageSearch(): void {
     this.cdr.detectChanges();
+  }
+
+  toggleConversationInfo(): void {
+    this.conversationInfoOpen = !this.conversationInfoOpen;
   }
 
   onSearch(): void {

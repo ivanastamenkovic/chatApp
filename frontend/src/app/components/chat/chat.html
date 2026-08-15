@@ -171,7 +171,37 @@
           <button class="action-btn" (click)="toggleMessageSearch()" [class.active]="messageSearchOpen">🔍</button>
           <button class="action-btn" routerLink="/starred">⭐</button>
           <button class="action-btn delete-btn" (click)="deleteConversation()" title="Obriši razgovor">🗑</button>
-          <button class="action-btn disabled">⚙️</button>
+          <button class="action-btn" (click)="toggleConversationInfo()" [class.active]="conversationInfoOpen">⚙️</button>        </div>
+      </div>
+
+      <div class="conversation-info-panel" *ngIf="activeConversation && conversationInfoOpen" (click)="$event.stopPropagation()">
+        <div class="panel-header">
+          <h3>Podaci o razgovoru</h3>
+          <span class="modal-close" (click)="toggleConversationInfo()">✕</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="avatar-preview">
+            <img *ngIf="getOtherUser(activeConversation).profilePicture"
+                 [src]="getOtherUser(activeConversation).profilePicture"
+                 alt="Profilna slika" />
+            <span *ngIf="!getOtherUser(activeConversation).profilePicture">
+        {{ getOtherUser(activeConversation).firstName[0] }}{{ getOtherUser(activeConversation).lastName[0] }}
+      </span>
+          </div>
+
+          <h3 class="conversation-name">
+            {{ getOtherUser(activeConversation).firstName }} {{ getOtherUser(activeConversation).lastName }}
+          </h3>
+          <p class="conversation-username">&#64;{{ getOtherUser(activeConversation).username }}</p>
+          <p class="conversation-about" *ngIf="getOtherUser(activeConversation).about">
+            {{ getOtherUser(activeConversation).about }}
+          </p>
+
+          <div class="panel-section">
+            <label class="section-label">Razgovor otvoren</label>
+            <p class="conversation-date">{{ activeConversation.createdAt | date:'dd.MM.yyyy.' }}</p>
+          </div>
         </div>
       </div>
 
