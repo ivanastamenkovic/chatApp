@@ -83,13 +83,13 @@
       </p>
     </div>
 
-    <div class="conversation-list" *ngIf="searchResults.length === 0 && groups.length > 0">
-      <div class="list-section-label" *ngIf="searchResults.length === 0 && groups.length > 0">
+    <div class="conversation-list" *ngIf="searchResults.length === 0 && filteredGroups.length > 0">
+      <div class="list-section-label" *ngIf="searchResults.length === 0 && filteredGroups.length > 0">
         Grupe
       </div>
       <div
         class="conversation-item"
-        *ngFor="let group of groups"
+        *ngFor="let group of filteredGroups"
         [class.active]="activeGroup?.id === group.id"
         (click)="openGroup(group)">
         <div class="avatar">
