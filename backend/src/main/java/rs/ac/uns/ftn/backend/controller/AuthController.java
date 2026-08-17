@@ -61,6 +61,8 @@ public class AuthController {
                 return ResponseEntity.status(403).body("Nalog čeka odobrenje administratora.");
             }
 
+            userService.updateLastActivity(user.getId());
+
             return ResponseEntity.ok(new LoginResponse(
                     token,
                     user.getUsername(),
