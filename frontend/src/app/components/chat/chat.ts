@@ -245,6 +245,27 @@ export class Chat implements OnInit, OnDestroy {
     return result;
   }
 
+  get filteredGroups(): Group[] {
+    let result = this.groups;
+
+    if (this.filterByPhoto) {
+      result = result.filter(group => !!group.picture);
+    }
+
+    if (this.filterMessageDate) {
+      const selected = new Date(this.filterMessageDate);
+      selected.setHours(0, 0, 0, 0);
+      result = result.filter(group => {
+        if (!group.lastMessageAt) return false;
+        const msgDate = new Date(group.lastMessageAt);
+        msgDate.setHours(0, 0, 0, 0);
+        return msgDate >= selected;
+      });
+    }
+
+    return result;
+  }
+
   togglePhotoFilter(): void {
     this.filterByPhoto = !this.filterByPhoto;
   }
