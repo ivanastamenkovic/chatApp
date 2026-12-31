@@ -22,11 +22,11 @@ public class VoiceMessageService {
                                   Integer durationSeconds, MultipartFile file) {
 
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Audio fajl je obavezan.");
+            throw new IllegalArgumentException("Audio file is required.");
         }
         boolean hasGroup = validateExactlyOneTarget(receiverUsername, groupId);
         if (durationSeconds == null || durationSeconds <= 0) {
-            throw new IllegalArgumentException("Trajanje glasovne poruke je obavezno.");
+            throw new IllegalArgumentException("Voice message duration is required.");
         }
 
         String storedFileName = fileStorageService.store(file);
@@ -49,7 +49,7 @@ public class VoiceMessageService {
     public VoiceMessage getPlayable(UUID id) {
         VoiceMessage vm = getByIdOrThrow(id);
         if (Boolean.TRUE.equals(vm.getDeleted())) {
-            throw new NoSuchElementException("Glasovna poruka je obrisana.");
+            throw new NoSuchElementException("Voice message has been deleted.");
         }
         return vm;
     }
@@ -74,13 +74,13 @@ public class VoiceMessageService {
         if (vm.isGroupMessage()) {
             boolean isMember = accessControlService.isGroupMember(vm.getGroupId(), rawToken);
             if (!isMember) {
-                throw new SecurityException("Niste član ove grupe.");
+                throw new SecurityException("You are not a member of this group.");
             }
         } else {
             boolean isParticipant = username.equals(vm.getSenderUsername())
                     || username.equals(vm.getReceiverUsername());
             if (!isParticipant) {
-                throw new SecurityException("Niste učesnik ovog razgovora.");
+                throw new SecurityException("You are not a participant in this conversation.");
             }
         }
     }
@@ -108,14 +108,14 @@ public class VoiceMessageService {
 
     private VoiceMessage getByIdOrThrow(UUID id) {
         return voiceMessageRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Glasovna poruka nije pronađena."));
+                .orElseThrow(() -> new NoSuchElementException("Voice message not found."));
     }
 
     private boolean validateExactlyOneTarget(String receiverUsername, Long groupId) {
         boolean hasReceiver = receiverUsername != null && !receiverUsername.isBlank();
         boolean hasGroup = groupId != null;
         if (hasReceiver == hasGroup) {
-            throw new IllegalArgumentException("Mora biti zadat tačno jedan od: primalac ili groupId.");
+            throw new IllegalArgumentException("Exactly one of receiverUsername or groupId must be provided.");
         }
         return hasGroup;
     }

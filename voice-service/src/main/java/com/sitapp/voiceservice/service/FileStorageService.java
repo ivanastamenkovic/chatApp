@@ -23,7 +23,7 @@ public class FileStorageService {
         try {
             Files.createDirectories(storageRoot);
         } catch (IOException e) {
-            throw new RuntimeException("Ne mogu da kreiram direktorijum za skladištenje audio fajlova.", e);
+            throw new RuntimeException("Could not create the audio file storage directory.", e);
         }
     }
 
@@ -33,13 +33,13 @@ public class FileStorageService {
 
         Path target = storageRoot.resolve(storedFileName).normalize();
         if (!target.getParent().equals(storageRoot)) {
-            throw new RuntimeException("Nevažeća putanja fajla.");
+            throw new RuntimeException("Invalid file path.");
         }
 
         try {
             Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            throw new RuntimeException("Greška prilikom čuvanja audio fajla.", e);
+            throw new RuntimeException("Failed to store the audio file.", e);
         }
 
         return storedFileName;
@@ -48,7 +48,7 @@ public class FileStorageService {
     public Path resolve(String storedFileName) {
         Path path = storageRoot.resolve(storedFileName).normalize();
         if (!path.getParent().equals(storageRoot)) {
-            throw new RuntimeException("Nevažeća putanja fajla.");
+            throw new RuntimeException("Invalid file path.");
         }
         return path;
     }
@@ -57,7 +57,7 @@ public class FileStorageService {
         try {
             Files.deleteIfExists(resolve(storedFileName));
         } catch (IOException e) {
-            throw new RuntimeException("Greška prilikom brisanja audio fajla.", e);
+            throw new RuntimeException("Failed to delete the audio file.", e);
         }
     }
 
@@ -66,11 +66,11 @@ public class FileStorageService {
             Path path = resolve(storedFileName);
             UrlResource resource = new UrlResource(path.toUri());
             if (!resource.exists() || !resource.isReadable()) {
-                throw new RuntimeException("Audio fajl ne postoji na disku.");
+                throw new RuntimeException("Audio file does not exist on disk.");
             }
             return resource;
         } catch (MalformedURLException e) {
-            throw new RuntimeException("Neispravna putanja audio fajla.", e);
+            throw new RuntimeException("Invalid audio file path.", e);
         }
     }
 
