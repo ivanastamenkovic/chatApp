@@ -72,40 +72,40 @@ export class Admin implements OnInit {
     this.errorMessage = '';
     this.adminService.approveUser(user.id).subscribe({
       next: () => {
-        this.message = `Korisnik ${user.username} je odobren.`;
+        this.message = `User ${user.username} has been approved.`;
         this.reloadAllLists();
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.errorMessage = err.error || 'Greška prilikom odobravanja korisnika.';
+        this.errorMessage = err.error || 'Failed to approve user.';
         this.cdr.detectChanges();
       }
     });
   }
 
   reject(user: User): void {
-    if (!confirm(`Da li ste sigurni da želite da odbijete korisnika ${user.username}?`)) return;
+    if (!confirm(`Are you sure you want to reject user ${user.username}?`)) return;
 
     this.message = '';
     this.errorMessage = '';
     this.adminService.rejectUser(user.id).subscribe({
       next: () => {
-        this.message = `Korisnik ${user.username} je odbijen.`;
+        this.message = `User ${user.username} has been rejected.`;
         this.loadPendingUsers();
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.errorMessage = err.error || 'Greška prilikom odbijanja korisnika.';
+        this.errorMessage = err.error || 'Failed to reject user.';
         this.cdr.detectChanges();
       }
     });
   }
 
   promptBlock(user: User): void {
-    const reason = prompt(`Unesite razlog blokade za korisnika ${user.username}:`);
+    const reason = prompt(`Enter a reason for blocking user ${user.username}:`);
     if (reason === null) return;
     if (!reason.trim()) {
-      alert('Razlog blokade ne može biti prazan.');
+      alert('The reason for blocking cannot be empty.');
       return;
     }
 
@@ -113,30 +113,30 @@ export class Admin implements OnInit {
     this.errorMessage = '';
     this.adminService.blockUser(user.id, reason).subscribe({
       next: () => {
-        this.message = `Korisnik ${user.username} je blokiran.`;
+        this.message = `User ${user.username} has been blocked.`;
         this.reloadAllLists();
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.errorMessage = err.error || 'Greška prilikom blokiranja korisnika.';
+        this.errorMessage = err.error || 'Failed to block user.';
         this.cdr.detectChanges();
       }
     });
   }
 
   unblock(user: User): void {
-    if (!confirm(`Da li ste sigurni da želite da odblokirate korisnika ${user.username}?`)) return;
+    if (!confirm(`Are you sure you want to unblock user ${user.username}?`)) return;
 
     this.message = '';
     this.errorMessage = '';
     this.adminService.unblockUser(user.id).subscribe({
       next: () => {
-        this.message = `Korisnik ${user.username} je odblokiran.`;
+        this.message = `User ${user.username} has been unblocked.`;
         this.reloadAllLists();
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.errorMessage = err.error || 'Greška prilikom odblokiranja korisnika.';
+        this.errorMessage = err.error || 'Failed to unblock user.';
         this.cdr.detectChanges();
       }
     });

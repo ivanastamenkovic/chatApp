@@ -59,7 +59,7 @@ export class AdminAnalytics implements OnInit, AfterViewInit {
     if (!this.startDate || !this.endDate) return;
 
     if (new Date(this.startDate) > new Date(this.endDate)) {
-      this.errorMessage = 'Početni datum ne može biti posle krajnjeg datuma.';
+      this.errorMessage = 'Start date cannot be after end date.';
       this.cdr.detectChanges();
       return;
     }
@@ -78,7 +78,7 @@ export class AdminAnalytics implements OnInit, AfterViewInit {
       },
       error: (err) => {
         console.error(err);
-        this.errorMessage = 'Greška prilikom učitavanja analitike.';
+        this.errorMessage = 'Failed to load analytics.';
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -105,7 +105,7 @@ export class AdminAnalytics implements OnInit, AfterViewInit {
       data: {
         labels,
         datasets: [{
-          label: 'Broj poruka',
+          label: 'Messages',
           data,
           borderColor: '#4f46e5',
           backgroundColor: 'rgba(79, 70, 229, 0.15)',

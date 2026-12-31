@@ -2,9 +2,9 @@
   <div class="admin-header">
     <h1>Admin panel</h1>
     <div class="header-actions">
-      <a routerLink="/chat" class="chat-link">Idi na chat</a>
-      <a routerLink="/admin/analytics" class="analytics-link">Analitika</a>
-      <button class="logout-btn" (click)="logout()">Odjava</button>
+      <a routerLink="/chat" class="chat-link">Go to chat</a>
+      <a routerLink="/admin/analytics" class="analytics-link">Analytics</a>
+      <button class="logout-btn" (click)="logout()">Log out</button>
     </div>
   </div>
 
@@ -12,15 +12,15 @@
   <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
 
   <div class="pending-section">
-    <h2>Zahtevi za registraciju</h2>
+    <h2>Registration requests</h2>
     <table *ngIf="pendingUsers.length > 0">
       <thead>
       <tr>
-        <th>Korisničko ime</th>
-        <th>Ime i prezime</th>
+        <th>Username</th>
+        <th>Full name</th>
         <th>Email</th>
-        <th>Telefon</th>
-        <th>Akcije</th>
+        <th>Phone number</th>
+        <th>Actions</th>
       </tr>
       </thead>
       <tbody>
@@ -31,30 +31,30 @@
         <td>{{ user.phoneNumber || '-' }}</td>
         <td class="actions">
           <div class="actions-left">
-            <button class="approve-btn" (click)="approve(user)">Odobri</button>
-            <button class="reject-btn" (click)="reject(user)">Odbij</button>
+            <button class="approve-btn" (click)="approve(user)">Approve</button>
+            <button class="reject-btn" (click)="reject(user)">Reject</button>
           </div>
-          <button class="block-btn" (click)="promptBlock(user)">Blokiraj</button>
+          <button class="block-btn" (click)="promptBlock(user)">Block</button>
         </td>
       </tr>
       </tbody>
     </table>
     <p class="empty-state" *ngIf="pendingUsers.length === 0">
-      Nema novih zahteva za registraciju.
+      No new registration requests.
     </p>
   </div>
 
   <div class="pending-section">
-    <h2>Blokirani korisnici</h2>
+    <h2>Blocked users</h2>
     <table *ngIf="blockedUsers.length > 0">
       <thead>
       <tr>
-        <th>Korisničko ime</th>
-        <th>Ime i prezime</th>
+        <th>Username</th>
+        <th>Full name</th>
         <th>Email</th>
-        <th>Razlog</th>
-        <th>Datum blokade</th>
-        <th>Akcije</th>
+        <th>Reason</th>
+        <th>Blocked on</th>
+        <th>Actions</th>
       </tr>
       </thead>
       <tbody>
@@ -63,28 +63,28 @@
         <td>{{ user.firstName }} {{ user.lastName }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.blockReason || '-' }}</td>
-        <td>{{ user.blockedAt | date:'dd.MM.yyyy HH:mm' }}</td>
+        <td>{{ user.blockedAt | date:'d MMM yyyy, HH:mm' }}</td>
         <td class="actions">
-          <button class="approve-btn unblock-btn" (click)="unblock(user)">Odblokiraj</button>
+          <button class="approve-btn unblock-btn" (click)="unblock(user)">Unblock</button>
         </td>
       </tr>
       </tbody>
     </table>
     <p class="empty-state" *ngIf="blockedUsers.length === 0">
-      Nema blokiranih korisnika.
+      No blocked users.
     </p>
   </div>
 
   <div class="pending-section">
-    <h2>Aktivni korisnici</h2>
+    <h2>Active users</h2>
     <table *ngIf="activeUsers.length > 0">
       <thead>
       <tr>
-        <th>Korisničko ime</th>
-        <th>Ime i prezime</th>
+        <th>Username</th>
+        <th>Full name</th>
         <th>Email</th>
-        <th>Telefon</th>
-        <th>Akcije</th>
+        <th>Phone number</th>
+        <th>Actions</th>
       </tr>
       </thead>
       <tbody>
@@ -94,13 +94,13 @@
         <td>{{ user.email }}</td>
         <td>{{ user.phoneNumber || '-' }}</td>
         <td class="actions">
-          <button class="block-btn" (click)="promptBlock(user)">Blokiraj</button>
+          <button class="block-btn" (click)="promptBlock(user)">Block</button>
         </td>
       </tr>
       </tbody>
     </table>
     <p class="empty-state" *ngIf="activeUsers.length === 0">
-      Nema aktivnih korisnika.
+      No active users.
     </p>
   </div>
 </div>

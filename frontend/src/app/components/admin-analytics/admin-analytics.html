@@ -1,62 +1,62 @@
 <div class="analytics-page">
   <div class="header">
-    <h2>Analitika sistema</h2>
-    <a routerLink="/admin" class="back-link">← Nazad na admin panel</a>
+    <h2>System analytics</h2>
+    <a routerLink="/admin" class="back-link">← Back to admin panel</a>
   </div>
 
   <div class="filters">
     <div class="filter-group">
-      <label>Od</label>
+      <label>From</label>
       <input type="date" [(ngModel)]="startDate" (change)="onFiltersChanged()">
     </div>
 
     <div class="filter-group">
-      <label>Do</label>
+      <label>To</label>
       <input type="date" [(ngModel)]="endDate" (change)="onFiltersChanged()">
     </div>
 
     <div class="filter-group">
-      <label>Prikaz po</label>
+      <label>Group by</label>
       <select [(ngModel)]="granularity" (change)="onFiltersChanged()">
-        <option value="DAY">danu</option>
-        <option value="WEEK">nedelji</option>
-        <option value="MONTH">mesecu</option>
-        <option value="YEAR">godini</option>
+        <option value="DAY">Day</option>
+        <option value="WEEK">Week</option>
+        <option value="MONTH">Month</option>
+        <option value="YEAR">Year</option>
       </select>
     </div>
   </div>
 
   <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
-  <p class="loading" *ngIf="loading">Učitavanje...</p>
+  <p class="loading" *ngIf="loading">Loading...</p>
 
   <ng-container *ngIf="summary && !loading">
     <div class="summary-cards">
       <div class="card">
         <span class="value">{{ summary.totalUsers }}</span>
-        <span class="label">Novih korisnika</span>
+        <span class="label">New users</span>
       </div>
       <div class="card">
         <span class="value">{{ summary.activeUsers }}</span>
-        <span class="label">Aktivnih korisnika</span>
+        <span class="label">Active users</span>
       </div>
       <div class="card">
         <span class="value">{{ summary.totalMessages }}</span>
-        <span class="label">Razmenjenih poruka</span>
+        <span class="label">Messages sent</span>
       </div>
       <div class="card">
         <span class="value">{{ summary.totalGroups }}</span>
-        <span class="label">Kreiranih grupa</span>
+        <span class="label">Groups created</span>
       </div>
     </div>
 
     <div class="chart-container">
-      <h3>Trend broja poruka</h3>
+      <h3>Message trend</h3>
       <canvas #trendCanvas></canvas>
     </div>
 
     <div class="top-lists">
       <div class="top-list">
-        <h3>Top korisnici</h3>
+        <h3>Top users</h3>
         <ol *ngIf="summary.topUsers.length; else noUsers">
           <li *ngFor="let user of summary.topUsers">
             <div class="avatar">
@@ -66,14 +66,14 @@
               <span *ngIf="!user.profilePicture">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
             </div>
             <span class="name">{{ getUserFullName(user) }}</span>
-            <span class="count">{{ user.messageCount }} poruka</span>
+            <span class="count">{{ user.messageCount }} {{ user.messageCount === 1 ? 'message' : 'messages' }}</span>
           </li>
         </ol>
-        <ng-template #noUsers><p class="empty">Nema podataka za izabrani period.</p></ng-template>
+        <ng-template #noUsers><p class="empty">No data for the selected period.</p></ng-template>
       </div>
 
       <div class="top-list">
-        <h3>Top grupe</h3>
+        <h3>Top groups</h3>
         <ol *ngIf="summary.topGroups.length; else noGroups">
           <li *ngFor="let group of summary.topGroups">
             <div class="avatar">
@@ -83,10 +83,10 @@
               <span *ngIf="!group.picture">{{ group.name[0] }}</span>
             </div>
             <span class="name">{{ group.name }}</span>
-            <span class="count">{{ group.messageCount }} poruka</span>
+            <span class="count">{{ group.messageCount }} {{ group.messageCount === 1 ? 'message' : 'messages' }}</span>
           </li>
         </ol>
-        <ng-template #noGroups><p class="empty">Nema podataka za izabrani period.</p></ng-template>
+        <ng-template #noGroups><p class="empty">No data for the selected period.</p></ng-template>
       </div>
     </div>
   </ng-container>
