@@ -40,11 +40,11 @@ export class Register {
       phoneNumber: this.phoneNumber.trim() || undefined
     }).subscribe({
       next: () => {
-        this.successMessage = 'Registracija uspešna! Sačekajte odobrenje administratora.';
+        this.successMessage = 'Registration successful! Please wait for administrator approval.';
         setTimeout(() => this.router.navigate(['/login']), 2500);
       },
       error: (err) => {
-        this.errorMessage = err.error || 'Greška prilikom registracije.';
+        this.errorMessage = err.error || 'Registration failed.';
         this.cdr.detectChanges();
       }
     });

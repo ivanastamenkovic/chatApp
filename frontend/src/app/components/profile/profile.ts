@@ -76,13 +76,13 @@ export class Profile implements OnInit {
       about: this.about
     }).subscribe({
       next: (user) => {
-        this.profileMessage = 'Profil je uspešno ažuriran.';
+        this.profileMessage = 'Profile updated successfully.';
         localStorage.setItem('firstName', user.firstName);
         localStorage.setItem('lastName', user.lastName);
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.profileError = err.error ?? 'Greška pri čuvanju.';
+        this.profileError = err.error ?? 'Failed to save changes.';
         this.cdr.detectChanges();
       }
     });
@@ -98,14 +98,14 @@ export class Profile implements OnInit {
       confirmPassword: this.confirmPassword
     }).subscribe({
       next: () => {
-        this.passwordMessage = 'Lozinka je uspešno promenjena. Proverite email.';
+        this.passwordMessage = 'Password changed successfully.';
         this.currentPassword = '';
         this.newPassword = '';
         this.confirmPassword = '';
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.passwordError = err.error ?? 'Greška pri promeni lozinke.';
+        this.passwordError = err.error ?? 'Failed to change password.';
         this.cdr.detectChanges();
       }
     });

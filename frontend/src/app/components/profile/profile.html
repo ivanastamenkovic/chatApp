@@ -1,31 +1,31 @@
 <div class="profile-container">
   <div class="profile-header">
-    <a routerLink="/chat" class="back-link">← Nazad na chat</a>
-    <h1>Moj profil</h1>
+    <a routerLink="/chat" class="back-link">← Back to chat</a>
+    <h1>My profile</h1>
   </div>
 
   <div class="profile-card">
-    <h2>Lične informacije</h2>
+    <h2>Personal information</h2>
     <div class="message success" *ngIf="profileMessage">{{ profileMessage }}</div>
     <div class="message error" *ngIf="profileError">{{ profileError }}</div>
 
     <div class="name-avatar-row">
       <div class="name-fields">
         <div class="form-group">
-          <label>Ime</label>
+          <label>First name</label>
           <input type="text" [(ngModel)]="firstName" />
         </div>
         <div class="form-group">
-          <label>Prezime</label>
+          <label>Last name</label>
           <input type="text" [(ngModel)]="lastName" />
         </div>
       </div>
 
       <div class="avatar-upload">
         <div class="avatar-preview" (click)="fileInput.click()">
-          <img *ngIf="profilePicture" [src]="profilePicture" alt="Profilna slika" />
+          <img *ngIf="profilePicture" [src]="profilePicture" alt="Profile picture" />
           <span *ngIf="!profilePicture">{{ firstName[0] }}{{ lastName[0] }}</span>
-          <div class="avatar-overlay">Promeni</div>
+          <div class="avatar-overlay">Change</div>
         </div>
         <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
       </div>
@@ -36,33 +36,33 @@
       <input type="email" [(ngModel)]="email" />
     </div>
     <div class="form-group">
-      <label>Telefon</label>
+      <label>Phone number</label>
       <input type="text" [(ngModel)]="phoneNumber" />
     </div>
     <div class="form-group">
-      <label>Biografija</label>
-      <input type="text" [(ngModel)]="about" placeholder="npr. Dostupan, Na sastanku..." />
+      <label>About</label>
+      <input type="text" [(ngModel)]="about" placeholder="e.g. Available, In a meeting..." />
     </div>
-    <button class="save-btn" (click)="saveProfile()">Sačuvaj izmene</button>
+    <button class="save-btn" (click)="saveProfile()">Save changes</button>
   </div>
 
   <div class="profile-card">
-    <h2>Promena lozinke</h2>
+    <h2>Change password</h2>
     <div class="message success" *ngIf="passwordMessage">{{ passwordMessage }}</div>
     <div class="message error" *ngIf="passwordError">{{ passwordError }}</div>
 
     <div class="form-group">
-      <label>Trenutna lozinka</label>
+      <label>Current password</label>
       <input type="password" [(ngModel)]="currentPassword" />
     </div>
     <div class="form-group">
-      <label>Nova lozinka</label>
+      <label>New password</label>
       <input type="password" [(ngModel)]="newPassword" />
     </div>
     <div class="form-group">
-      <label>Potvrdi novu lozinku</label>
+      <label>Confirm new password</label>
       <input type="password" [(ngModel)]="confirmPassword" />
     </div>
-    <button class="save-btn" (click)="changePassword()">Promeni lozinku</button>
+    <button class="save-btn" (click)="changePassword()">Change password</button>
   </div>
 </div>

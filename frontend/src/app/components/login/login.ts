@@ -42,7 +42,7 @@ export class Login {
         }
       },
       error: (err) => {
-        this.errorMessage = err.error || 'Greška prilikom prijave.';
+        this.errorMessage = err.error || 'Sign-in failed.';
         this.cdr.detectChanges();
       }
     });
