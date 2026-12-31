@@ -59,6 +59,6 @@ public class UserController {
             @RequestBody ChangePasswordRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
         userService.changePassword(userDetails.getUsername(), request);
-        return ResponseEntity.ok("Lozinka je uspešno promenjena.");
+        return ResponseEntity.ok("Password changed successfully.");
     }
 }

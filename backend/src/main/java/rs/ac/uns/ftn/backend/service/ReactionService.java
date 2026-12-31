@@ -23,10 +23,10 @@ public class ReactionService {
 
     public List<ReactionDTO> toggleReaction(Long messageId, User user, String emoji) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+                .orElseThrow(() -> new RuntimeException("Message not found."));
 
         if (!conversationService.isParticipant(message.getConversation().getId(), user.getId())) {
-            throw new RuntimeException("Niste učesnik ovog razgovora.");
+            throw new RuntimeException("You are not a participant in this conversation.");
         }
 
         Optional<Reaction> existing = reactionRepository

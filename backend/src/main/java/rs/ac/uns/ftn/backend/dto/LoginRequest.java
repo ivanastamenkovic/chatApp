@@ -7,9 +7,9 @@ import lombok.Setter;
 @Getter @Setter
 public class LoginRequest {
 
-    @NotBlank(message = "Korisničko ime je obavezno.")
+    @NotBlank(message = "Username is required.")
     private String username;
 
-    @NotBlank(message = "Lozinka je obavezna.")
+    @NotBlank(message = "Password is required.")
     private String password;
 }

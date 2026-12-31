@@ -35,7 +35,7 @@ public class VoiceFileClient {
                     Void.class
             );
         } catch (RestClientException e) {
-            log.error("Brisanje voice fajla {} nije uspelo: {}", voiceMessageId, e.getMessage());
+            log.error("Failed to delete voice file {}: {}", voiceMessageId, e.getMessage());
         }
     }
 }

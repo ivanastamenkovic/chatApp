@@ -26,14 +26,14 @@ public class GlobalExceptionHandler {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .min(Comparator.comparing(fieldError -> FIELD_ORDER.getOrDefault(fieldError.getField(), Integer.MAX_VALUE)))
                 .map(FieldError::getDefaultMessage)
-                .orElse("Neispravni podaci.");
+                .orElse("Invalid data.");
         return ResponseEntity.badRequest().body(message);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<String> handleDataIntegrityViolation(DataIntegrityViolationException e) {
         String rootMessage = e.getMostSpecificCause().getMessage();
-        return ResponseEntity.badRequest().body("Greška u bazi podataka: " + rootMessage);
+        return ResponseEntity.badRequest().body("Database error: " + rootMessage);
     }
 
     @ExceptionHandler(RuntimeException.class)

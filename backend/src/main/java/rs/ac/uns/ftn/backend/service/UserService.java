@@ -30,13 +30,13 @@ public class UserService {
                          String profilePicture) {
 
         if (userRepository.existsByUsername(username)) {
-            throw new RuntimeException("Korisničko ime već postoji.");
+            throw new RuntimeException("Username already exists.");
         }
         if (userRepository.existsByEmail(email)) {
-            throw new RuntimeException("Email već postoji.");
+            throw new RuntimeException("Email already exists.");
         }
         if (phoneNumber != null && userRepository.existsByPhoneNumber(phoneNumber)) {
-            throw new RuntimeException("Broj telefona već postoji.");
+            throw new RuntimeException("Phone number already exists.");
         }
 
         User user = new User();
@@ -119,7 +119,7 @@ public class UserService {
 
     public User updateProfile(String username, UpdateProfileRequest request) {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                .orElseThrow(() -> new RuntimeException("User not found."));
 
         if (request.getFirstName() != null) user.setFirstName(request.getFirstName());
         if (request.getLastName() != null) user.setLastName(request.getLastName());
@@ -128,14 +128,14 @@ public class UserService {
 
         if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
             if (userRepository.existsByEmail(request.getEmail())) {
-                throw new RuntimeException("Email već postoji.");
+                throw new RuntimeException("Email already exists.");
             }
             user.setEmail(request.getEmail());
         }
 
         if (request.getPhoneNumber() != null && !request.getPhoneNumber().equals(user.getPhoneNumber())) {
             if (userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
-                throw new RuntimeException("Broj telefona već postoji.");
+                throw new RuntimeException("Phone number already exists.");
             }
             user.setPhoneNumber(request.getPhoneNumber());
         }
@@ -145,14 +145,14 @@ public class UserService {
 
     public void changePassword(String username, ChangePasswordRequest request) {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                .orElseThrow(() -> new RuntimeException("User not found."));
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-            throw new RuntimeException("Trenutna lozinka nije ispravna.");
+            throw new RuntimeException("Current password is incorrect.");
         }
 
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
-            throw new RuntimeException("Nove lozinke se ne poklapaju.");
+            throw new RuntimeException("New passwords do not match.");
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
@@ -161,13 +161,13 @@ public class UserService {
         try {
             emailService.sendPasswordChangedEmail(user.getEmail(), user.getUsername());
         } catch (Exception e) {
-            log.warn("Slanje email obaveštenja o promeni lozinke nije uspelo za korisnika {}: {}",
+            log.warn("Failed to send password change email to user {}: {}",
                     username, e.getMessage());
         }
     }
 
     private User getUserOrThrow(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                .orElseThrow(() -> new RuntimeException("User not found."));
     }
 }

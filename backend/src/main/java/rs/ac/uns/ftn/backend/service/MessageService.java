@@ -31,10 +31,10 @@ public class MessageService {
     public MessageDTO sendMessage(Long senderId, Long conversationId, String content, Long replyToId,
                                   boolean forwarded, String voiceMessageId, Integer voiceDurationSeconds) {
         User sender = userRepository.findById(senderId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                .orElseThrow(() -> new RuntimeException("User not found."));
 
         if (sender.getStatus() == UserStatus.BLOCKED) {
-            throw new RuntimeException("Blokirani korisnici ne mogu da šalju poruke.");
+            throw new RuntimeException("Blocked users cannot send messages.");
         }
 
         Conversation conversation = conversationService.findById(conversationId);
@@ -102,7 +102,7 @@ public class MessageService {
 
     public MessageDTO toggleStar(Long messageId, Long userId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+                .orElseThrow(() -> new RuntimeException("Message not found."));
         message.setStarred(!message.isStarred());
         return toDTO(messageRepository.save(message), userId);
     }
@@ -115,7 +115,7 @@ public class MessageService {
 
     public void deleteMessage(Long messageId, String rawToken) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+                .orElseThrow(() -> new RuntimeException("Message not found."));
 
         if (message.getVoiceMessageId() != null) {
             voiceFileClient.deleteVoiceFile(message.getVoiceMessageId(), rawToken);

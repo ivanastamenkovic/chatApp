@@ -37,7 +37,7 @@ public class AdminController {
     @DeleteMapping("/reject/{userId}")
     public ResponseEntity<String> rejectUser(@PathVariable Long userId) {
         userService.rejectUser(userId);
-        return ResponseEntity.ok("Korisnik je odbijen i obrisan.");
+        return ResponseEntity.ok("User has been rejected and deleted.");
     }
 
     @PutMapping("/block/{userId}")

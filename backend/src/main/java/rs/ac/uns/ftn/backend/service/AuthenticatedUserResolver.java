@@ -12,6 +12,6 @@ public class AuthenticatedUserResolver {
 
     public User resolve(UserDetails userDetails) {
         return userService.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                .orElseThrow(() -> new RuntimeException("User not found."));
     }
 }

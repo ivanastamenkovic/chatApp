@@ -27,9 +27,9 @@ public class ConversationService {
         return conversationRepository.findByUsers(userId1, userId2)
                 .orElseGet(() -> {
                     User user1 = userRepository.findById(userId1)
-                            .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                            .orElseThrow(() -> new RuntimeException("User not found."));
                     User user2 = userRepository.findById(userId2)
-                            .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                            .orElseThrow(() -> new RuntimeException("User not found."));
 
                     Conversation conversation = new Conversation();
                     conversation.setUser1(user1);
@@ -45,7 +45,7 @@ public class ConversationService {
 
     public Conversation findById(Long id) {
         return conversationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Razgovor nije pronađen."));
+                .orElseThrow(() -> new RuntimeException("Conversation not found."));
     }
 
     public void updateLastMessageAt(Long conversationId) {
@@ -73,7 +73,7 @@ public class ConversationService {
         Conversation conversation = findById(conversationId);
 
         if (!isParticipant(conversationId, userId)) {
-            throw new RuntimeException("Niste učesnik ovog razgovora.");
+            throw new RuntimeException("You are not a participant in this conversation.");
         }
 
         List<Message> messages = messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);

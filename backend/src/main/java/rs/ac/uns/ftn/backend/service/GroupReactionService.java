@@ -24,10 +24,10 @@ public class GroupReactionService {
 
     public List<ReactionDTO> toggleReaction(Long messageId, User user, String emoji) {
         GroupMessage message = groupMessageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+                .orElseThrow(() -> new RuntimeException("Message not found."));
 
         if (!groupMemberRepository.existsByGroupAndUser(message.getGroup(), user)) {
-            throw new RuntimeException("Niste član ove grupe.");
+            throw new RuntimeException("You are not a member of this group.");
         }
 
         Optional<GroupReaction> existing = groupReactionRepository

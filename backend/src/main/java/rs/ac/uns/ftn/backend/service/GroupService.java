@@ -119,7 +119,7 @@ public class GroupService {
 
     public GroupMessageDTO toggleStar(Long messageId, Long userId) {
         GroupMessage message = groupMessageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+                .orElseThrow(() -> new RuntimeException("Message not found."));
 
         assertMember(message.getGroup(), userId);
 
@@ -149,7 +149,7 @@ public class GroupService {
             groupMemberRepository.save(member);
             groupMemberRepository.flush();
             sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
-                    + " je dodao/la " + newMember.getFirstName() + " " + newMember.getLastName());
+                    + " added " + newMember.getFirstName() + " " + newMember.getLastName());
         }
 
         return GroupDTO.fromGroup(getGroupOrThrow(groupId), adminId);
@@ -167,7 +167,7 @@ public class GroupService {
         groupMemberRepository.flush();
 
         sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
-                + " je uklonio/la " + memberToRemove.getFirstName() + " " + memberToRemove.getLastName());
+                + " removed " + memberToRemove.getFirstName() + " " + memberToRemove.getLastName());
 
         return GroupDTO.fromGroup(getGroupOrThrow(groupId), adminId);
     }
@@ -196,17 +196,17 @@ public class GroupService {
 
         if (name != null && !name.equals(group.getName())) {
             sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
-                    + " je promenio/la naziv grupe u \"" + name + "\"");
+                    + " changed the group name to \"" + name + "\"");
             group.setName(name);
         }
         if (description != null && !description.equals(group.getDescription())) {
             sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
-                    + " je promenio/la opis grupe");
+                    + " changed the group description");
             group.setDescription(description);
         }
         if (picture != null && !picture.equals(group.getPicture())) {
             sendSystemMessage(group, admin.getFirstName() + " " + admin.getLastName()
-                    + " je promenio/la sliku grupe");
+                    + " changed the group picture");
             group.setPicture(picture);
         }
 
@@ -224,7 +224,7 @@ public class GroupService {
 
     public GroupDTO joinByInviteCode(String code, Long userId) {
         Group group = groupRepository.findByInviteCode(code)
-                .orElseThrow(() -> new RuntimeException("Nevažeći pozivni link."));
+                .orElseThrow(() -> new RuntimeException("Invalid invite link."));
         User user = getUserOrThrow(userId);
 
         if (!groupMemberRepository.existsByGroupAndUser(group, user)) {
@@ -235,7 +235,7 @@ public class GroupService {
             member.setJoinedAt(LocalDateTime.now());
             groupMemberRepository.save(member);
             sendSystemMessage(group, user.getFirstName() + " " + user.getLastName()
-                    + " se pridružio/la grupi");
+                    + " joined the group");
         }
 
         return GroupDTO.fromGroup(getGroupOrThrow(group.getId()), userId);
@@ -249,7 +249,7 @@ public class GroupService {
 
     public void deleteMessage(Long messageId, String rawToken) {
         GroupMessage message = groupMessageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Poruka nije pronađena."));
+                .orElseThrow(() -> new RuntimeException("Message not found."));
 
         if (message.getVoiceMessageId() != null) {
             voiceFileClient.deleteVoiceFile(message.getVoiceMessageId(), rawToken);
@@ -277,14 +277,14 @@ public class GroupService {
     private void assertMember(Group group, Long userId) {
         User user = getUserOrThrow(userId);
         if (!groupMemberRepository.existsByGroupAndUser(group, user)) {
-            throw new RuntimeException("Niste član ove grupe.");
+            throw new RuntimeException("You are not a member of this group.");
         }
     }
 
     private void assertAdmin(Group group, User user) {
         groupMemberRepository.findByGroupAndUser(group, user)
                 .filter(m -> m.getRole() == GroupRole.ADMIN)
-                .orElseThrow(() -> new RuntimeException("Nemate administratorska prava."));
+                .orElseThrow(() -> new RuntimeException("You do not have admin rights."));
     }
 
     private void sendSystemMessage(Group group, String content) {
@@ -298,11 +298,11 @@ public class GroupService {
 
     private Group getGroupOrThrow(Long groupId) {
         return groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupa nije pronađena."));
+                .orElseThrow(() -> new RuntimeException("Group not found."));
     }
 
     private User getUserOrThrow(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                .orElseThrow(() -> new RuntimeException("User not found."));
     }
 }

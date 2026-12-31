@@ -41,6 +41,6 @@ public class ReplyDTO {
     private static ReplyDTO deletedPlaceholder(Long id, User sender) {
         String firstName = sender != null ? sender.getFirstName() : "";
         String lastName = sender != null ? sender.getLastName() : "";
-        return new ReplyDTO(id, "Poruka je obrisana", firstName, lastName);
+        return new ReplyDTO(id, "Message deleted", firstName, lastName);
     }
 }

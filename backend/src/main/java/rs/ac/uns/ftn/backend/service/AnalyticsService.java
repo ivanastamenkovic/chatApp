@@ -135,14 +135,14 @@ public class AnalyticsService {
         } else if (value instanceof Timestamp timestamp) {
             return timestamp.toLocalDateTime();
         }
-        throw new IllegalStateException("Neočekivan tip za period: " + value.getClass());
+        throw new IllegalStateException("Unexpected type for period: " + value.getClass());
     }
 
     private DateTimeFormatter formatterFor(AnalyticsGranularity granularity) {
         return switch (granularity) {
-            case DAY, WEEK -> DateTimeFormatter.ofPattern("dd.MM.yyyy.");
-            case MONTH -> DateTimeFormatter.ofPattern("MM.yyyy.");
-            case YEAR -> DateTimeFormatter.ofPattern("yyyy.");
+            case DAY, WEEK -> DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+            case MONTH -> DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
+            case YEAR -> DateTimeFormatter.ofPattern("yyyy", Locale.ENGLISH);
         };
     }
 }

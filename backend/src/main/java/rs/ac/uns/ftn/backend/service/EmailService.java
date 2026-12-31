@@ -14,12 +14,12 @@ public class EmailService {
     public void sendPasswordChangedEmail(String to, String username) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
-        message.setSubject("chatApp - Lozinka uspešno promenjena");
+        message.setSubject("chatApp - Password changed successfully");
         message.setText(
-                "Pozdrav, " + username + "!\n\n" +
-                        "Vaša lozinka je uspešno promenjena.\n" +
-                        "Ako niste vi izvršili ovu promenu, kontaktirajte nas odmah.\n\n" +
-                        "chatApp tim"
+                "Hello, " + username + "!\n\n" +
+                        "Your password has been changed successfully.\n" +
+                        "If you did not make this change, please contact us immediately.\n\n" +
+                        "The chatApp team"
         );
         mailSender.send(message);
     }

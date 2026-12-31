@@ -51,14 +51,14 @@ public class AuthController {
             String token = jwtTokenProvider.generateToken(auth.getName());
 
             User user = userService.findByUsername(auth.getName())
-                    .orElseThrow(() -> new RuntimeException("Korisnik nije pronađen."));
+                    .orElseThrow(() -> new RuntimeException("User not found."));
 
             if (user.getStatus() == UserStatus.BLOCKED || user.getStatus() == UserStatus.BANNED) {
-                return ResponseEntity.status(403).body("Nalog je blokiran.");
+                return ResponseEntity.status(403).body("Account is blocked.");
             }
 
             if (user.getStatus() == UserStatus.PENDING) {
-                return ResponseEntity.status(403).body("Nalog čeka odobrenje administratora.");
+                return ResponseEntity.status(403).body("Account is awaiting administrator approval.");
             }
 
             userService.updateLastActivity(user.getId());
@@ -72,7 +72,7 @@ public class AuthController {
             ));
 
         } catch (AuthenticationException e) {
-            return ResponseEntity.status(401).body("Pogrešno korisničko ime ili lozinka.");
+            return ResponseEntity.status(401).body("Incorrect username or password.");
         }
     }
 }

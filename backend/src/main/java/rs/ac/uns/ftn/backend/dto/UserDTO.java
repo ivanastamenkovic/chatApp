@@ -53,7 +53,7 @@ public class UserDTO {
         dto.setRole(user.getRole().name());
         dto.setStatus(user.getStatus().name());
         dto.setLastActivity(user.getLastActivity());
-        // bez email, phoneNumber, blockReason, blockedAt
+        // excludes email, phoneNumber, blockReason, blockedAt
         return dto;
     }
 
@@ -65,7 +65,7 @@ public class UserDTO {
         dto.setLastName(user.getLastName());
         dto.setRole(user.getRole().name());
         dto.setStatus(user.getStatus().name());
-        // bez profilePicture, about, lastActivity, email, phoneNumber, blockReason, blockedAt
+        // excludes profilePicture, about, lastActivity, email, phoneNumber, blockReason, blockedAt
         return dto;
     }
 }
