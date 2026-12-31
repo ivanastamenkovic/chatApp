@@ -1,21 +1,21 @@
 <div class="starred-container">
   <div class="starred-header">
-    <a routerLink="/chat" class="back-link">← Nazad na chat</a>
-    <h1>⭐ Sačuvane poruke</h1>
+    <a routerLink="/chat" class="back-link">← Back to chat</a>
+    <h1>⭐ Starred messages</h1>
   </div>
 
   <div class="empty-state" *ngIf="messages.length === 0 && groupMessages.length === 0">
-    Nemate sačuvanih poruka.
+    You have no starred messages.
   </div>
 
   <div class="starred-section" *ngIf="messages.length > 0">
-    <h2 class="section-title">Iz razgovora</h2>
+    <h2 class="section-title">From conversations</h2>
     <div class="starred-list">
       <div class="starred-item" *ngFor="let msg of messages">
         <div class="starred-meta">
           <span class="sender">{{ msg.sender?.firstName }} {{ msg.sender?.lastName }}</span>
-          <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
-          <a class="go-to-conv" [routerLink]="['/chat']" [queryParams]="{conversationId: msg.conversationId}">Idi na razgovor</a>
+          <span class="time">{{ msg.sentAt | date:'d MMM yyyy, HH:mm' }}</span>
+          <a class="go-to-conv" [routerLink]="['/chat']" [queryParams]="{conversationId: msg.conversationId}">Go to conversation</a>
         </div>
         <p class="starred-content">{{ msg.content }}</p>
       </div>
@@ -23,14 +23,14 @@
   </div>
 
   <div class="starred-section" *ngIf="groupMessages.length > 0">
-    <h2 class="section-title">Iz grupa</h2>
+    <h2 class="section-title">From groups</h2>
     <div class="starred-list">
       <div class="starred-item" *ngFor="let msg of groupMessages">
         <div class="starred-meta">
           <span class="sender">{{ msg.sender?.firstName }} {{ msg.sender?.lastName }}</span>
-          <span class="group-name">u grupi "{{ msg.groupName }}"</span>
-          <span class="time">{{ msg.sentAt | date:'dd.MM.yyyy HH:mm' }}</span>
-          <a class="go-to-conv" [routerLink]="['/chat']" [queryParams]="{groupId: msg.groupId}">Idi na razgovor</a>
+          <span class="group-name">in group "{{ msg.groupName }}"</span>
+          <span class="time">{{ msg.sentAt | date:'d MMM yyyy, HH:mm' }}</span>
+          <a class="go-to-conv" [routerLink]="['/chat']" [queryParams]="{groupId: msg.groupId}">Go to conversation</a>
         </div>
         <p class="starred-content">{{ msg.content }}</p>
       </div>

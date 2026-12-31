@@ -36,7 +36,7 @@ export class WebsocketService {
         this.connected = false;
       },
       onStompError: (frame) => {
-        console.error('STOMP greska:', frame.headers['message'], frame.body);
+        console.error('STOMP error:', frame.headers['message'], frame.body);
       }
     });
 

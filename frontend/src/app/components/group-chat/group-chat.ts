@@ -218,8 +218,8 @@ export class GroupChat implements OnInit, OnChanges {
       await this.voiceRecorder.start();
       this.cdr.detectChanges();
     } catch (err: any) {
-      console.error('Ne mogu da pristupim mikrofonu:', err);
-      alert('Pristup mikrofonu je odbijen ili nije dostupan.');
+      console.error('Could not access the microphone:', err);
+      alert('Microphone access was denied or is not available.');
     }
   }
 
@@ -237,7 +237,7 @@ export class GroupChat implements OnInit, OnChanges {
         next: (voiceMsg) => {
           this.groupService.sendMessage(
             groupId,
-            '🎤 Glasovna poruka',
+            '🎤 Voice message',
             undefined,
             false,
             voiceMsg.id,
@@ -253,9 +253,9 @@ export class GroupChat implements OnInit, OnChanges {
             error: (err: any) => console.error(err)
           });
         },
-        error: (err: any) => console.error('Upload glasovne poruke nije uspeo:', err)
+        error: (err: any) => console.error('Failed to upload voice message:', err)
       });
-    }).catch((err) => console.error('Greška pri zaustavljanju snimanja:', err));
+    }).catch((err) => console.error('Failed to stop recording:', err));
 
     this.cdr.detectChanges();
   }
@@ -352,7 +352,7 @@ export class GroupChat implements OnInit, OnChanges {
         this.closeForwardModal();
         this.forwardCompleted.emit();
       },
-      error: (err: any) => console.error('Prosleđivanje glasovne poruke nije uspelo:', err)
+      error: (err: any) => console.error('Failed to forward voice message:', err)
     });
   }
 
@@ -492,7 +492,7 @@ export class GroupChat implements OnInit, OnChanges {
   }
 
   deleteMessage(msg: GroupMessage): void {
-    if (!confirm('Da li sigurno želite da obrišete ovu poruku?')) return;
+    if (!confirm('Are you sure you want to delete this message?')) return;
 
     this.groupService.deleteMessage(msg.id).subscribe({
       next: () => {
@@ -505,7 +505,7 @@ export class GroupChat implements OnInit, OnChanges {
 
   deleteGroup(): void {
     if (!this.activeGroup || !this.isAdmin) return;
-    if (!confirm(`Da li sigurno želite da obrišete grupu "${this.activeGroup.name}"? Ova akcija je nepovratna za sve članove.`)) return;
+    if (!confirm(`Are you sure you want to delete the group "${this.activeGroup.name}"? It will be removed for all members and cannot be restored.`)) return;
 
     this.groupService.deleteGroup(this.activeGroup.id).subscribe({
       next: () => {

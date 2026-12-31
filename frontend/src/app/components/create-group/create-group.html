@@ -1,33 +1,33 @@
 <div class="modal-overlay" (click)="close()">
   <div class="modal" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>Nova grupa</h3>
+      <h3>New group</h3>
       <span class="modal-close" (click)="close()">✕</span>
     </div>
 
     <div class="modal-body">
       <div class="group-avatar-upload">
         <div class="avatar-preview" (click)="fileInput.click()">
-          <img *ngIf="picture" [src]="picture" alt="Slika grupe" />
+          <img *ngIf="picture" [src]="picture" alt="Group picture" />
           <span *ngIf="!picture">📷</span>
-          <div class="avatar-overlay">Promeni</div>
+          <div class="avatar-overlay">Change</div>
         </div>
         <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
       </div>
 
       <div class="form-group">
-        <label>Naziv grupe *</label>
-        <input type="text" [(ngModel)]="name" placeholder="Unesite naziv grupe" />
+        <label>Group name *</label>
+        <input type="text" [(ngModel)]="name" placeholder="Enter a group name" />
       </div>
 
       <div class="form-group">
-        <label>Opis (opciono)</label>
-        <input type="text" [(ngModel)]="description" placeholder="Kratki opis grupe" />
+        <label>Description (optional)</label>
+        <input type="text" [(ngModel)]="description" placeholder="Short group description" />
       </div>
 
       <div class="form-group">
-        <label>Dodaj članove</label>
-        <input type="text" [(ngModel)]="memberSearch" (input)="onMemberSearch()" placeholder="Pretraži korisnike..." />
+        <label>Add members</label>
+        <input type="text" [(ngModel)]="memberSearch" (input)="onMemberSearch()" placeholder="Search users..." />
       </div>
 
       <div class="member-search-results" *ngIf="searchResults.length > 0">
@@ -53,8 +53,8 @@
     </div>
 
     <div class="modal-footer">
-      <button class="cancel-btn" (click)="close()">Odustani</button>
-      <button class="create-btn" (click)="create()" [disabled]="!name.trim()">Kreiraj grupu</button>
+      <button class="cancel-btn" (click)="close()">Cancel</button>
+      <button class="create-btn" (click)="create()" [disabled]="!name.trim()">Create group</button>
     </div>
   </div>
 </div>

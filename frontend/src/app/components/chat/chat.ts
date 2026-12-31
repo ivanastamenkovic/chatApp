@@ -477,7 +477,7 @@ export class Chat implements OnInit, OnDestroy {
         this.loadConversations();
         this.loadGroups();
       },
-      error: (err: any) => console.error('Prosleđivanje glasovne poruke nije uspelo:', err)
+      error: (err: any) => console.error('Failed to forward voice message:', err)
     });
   }
 
@@ -524,8 +524,8 @@ export class Chat implements OnInit, OnDestroy {
       await this.voiceRecorder.start();
       this.cdr.detectChanges();
     } catch (err: any) {
-      console.error('Ne mogu da pristupim mikrofonu:', err);
-      alert('Pristup mikrofonu je odbijen ili nije dostupan.');
+      console.error('Could not access the microphone:', err);
+      alert('Microphone access was denied or is not available.');
     }
   }
 
@@ -544,7 +544,7 @@ export class Chat implements OnInit, OnDestroy {
         next: (voiceMsg) => {
           this.messageService.sendMessage(
             conversationId,
-            '🎤 Glasovna poruka',
+            '🎤 Voice message',
             undefined,
             false,
             voiceMsg.id,
@@ -561,9 +561,9 @@ export class Chat implements OnInit, OnDestroy {
             error: (err: any) => console.error(err)
           });
         },
-        error: (err: any) => console.error('Upload glasovne poruke nije uspeo:', err)
+        error: (err: any) => console.error('Failed to upload voice message:', err)
       });
-    }).catch((err) => console.error('Greška pri zaustavljanju snimanja:', err));
+    }).catch((err) => console.error('Failed to stop recording:', err));
 
     this.cdr.detectChanges();
   }
@@ -573,7 +573,7 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   deleteMessage(msg: Message): void {
-    if (!confirm('Da li sigurno želite da obrišete ovu poruku?')) return;
+    if (!confirm('Are you sure you want to delete this message?')) return;
 
     this.messageService.deleteMessage(msg.id).subscribe({
       next: () => {
@@ -595,7 +595,7 @@ export class Chat implements OnInit, OnDestroy {
 
   deleteConversation(): void {
     if (!this.activeConversation) return;
-    if (!confirm('Da li sigurno želite da obrišete ceo razgovor? Ova akcija je nepovratna.')) return;
+    if (!confirm('Are you sure you want to delete the entire conversation? This action cannot be undone.')) return;
 
     this.conversationService.deleteConversation(this.activeConversation.id).subscribe({
       next: () => {

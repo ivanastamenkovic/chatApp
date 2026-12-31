@@ -28,7 +28,7 @@ export class JoinGroup implements OnInit {
 
     if (!code) {
       this.status = 'error';
-      this.errorMessage = 'Nevažeći pozivni link.';
+      this.errorMessage = 'Invalid invite link.';
       return;
     }
 
@@ -54,7 +54,7 @@ export class JoinGroup implements OnInit {
       },
       error: (err: any) => {
         this.status = 'error';
-        this.errorMessage = err?.error || 'Pozivni link nije važeći ili je istekao.';
+        this.errorMessage = err?.error || 'The invite link is invalid or has expired.';
       }
     });
   }

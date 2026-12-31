@@ -28,8 +28,8 @@ export class ForwardService {
     return this.voiceService.clone(voiceMessageId, receiverUsername, groupId).pipe(
       switchMap((cloned: VoiceMessageUploadResponse) =>
         target.type === 'conversation'
-          ? this.messageService.sendMessage(target.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds)
-          : this.groupService.sendMessage(target.id, '🎤 Glasovna poruka', undefined, true, cloned.id, cloned.durationSeconds)
+          ? this.messageService.sendMessage(target.id, '🎤 Voice message', undefined, true, cloned.id, cloned.durationSeconds)
+          : this.groupService.sendMessage(target.id, '🎤 Voice message', undefined, true, cloned.id, cloned.durationSeconds)
       )
     );
   }

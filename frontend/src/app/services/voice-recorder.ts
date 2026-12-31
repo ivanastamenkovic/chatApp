@@ -46,7 +46,7 @@ export class VoiceRecorderService {
   stopAndGetBlob(): Promise<{ blob: Blob; durationSeconds: number }> {
     return new Promise((resolve, reject) => {
       if (!this.mediaRecorder || !this.isRecording) {
-        reject(new Error('Snimanje nije aktivno.'));
+        reject(new Error('Recording is not active.'));
         return;
       }
 

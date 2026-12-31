@@ -1,32 +1,32 @@
 <div class="chat-app" (click)="closePicker()">
 
-  <!-- LEVA STRANA - lista razgovora -->
+  <!-- LEFT SIDE - conversation list -->
   <div class="sidebar">
     <div class="sidebar-header">
       <h2>chatApp</h2>
-      <button class="new-group-btn" (click)="openCreateGroupModal()" title="Nova grupa">＋</button>
+      <button class="new-group-btn" (click)="openCreateGroupModal()" title="New group">＋</button>
     </div>
 
     <div class="search-box">
       <input
         type="text"
-        placeholder="Pretražite korisnike..."
+        placeholder="Search users..."
         [(ngModel)]="searchQuery"
         (input)="onSearch()">
     </div>
 
     <div class="filter-bar">
       <div class="filter-links">
-        <span class="filter-link" [class.active]="filterByPhoto" (click)="togglePhotoFilter()">Filtrirajte po fotografiji</span>
+        <span class="filter-link" [class.active]="filterByPhoto" (click)="togglePhotoFilter()">Filter by photo</span>
         <span class="filter-separator">|</span>
-        <span class="filter-link" [class.active]="showActivityDatePicker" (click)="toggleActivityDateFilter()">Filtrirajte po aktivnosti</span>
+        <span class="filter-link" [class.active]="showActivityDatePicker" (click)="toggleActivityDateFilter()">Filter by activity</span>
       </div>
       <div class="date-picker-wrapper" *ngIf="showActivityDatePicker">
         <input type="date" [(ngModel)]="filterActivityDate" (change)="applyFilters()" />
         <span class="clear-date" (click)="clearActivityDateFilter()">✕</span>
       </div>
       <div class="filter-links" style="margin-top: 4px;">
-        <span class="filter-link" [class.active]="showMessageDatePicker" (click)="toggleMessageDateFilter()">Filtrirajte razgovore po poslednjoj poruci</span>
+        <span class="filter-link" [class.active]="showMessageDatePicker" (click)="toggleMessageDateFilter()">Filter chats by last message</span>
       </div>
       <div class="date-picker-wrapper" *ngIf="showMessageDatePicker">
         <input type="date" [(ngModel)]="filterMessageDate" (change)="applyFilters()" />
@@ -34,7 +34,7 @@
       </div>
     </div>
 
-    <!-- rezultati pretrage -->
+    <!-- search results -->
     <div class="search-results" *ngIf="searchResults.length > 0">
       <div class="search-result-item" *ngFor="let user of searchResults" (click)="startConversationWith(user)">
         <div class="avatar">
@@ -50,10 +50,10 @@
       </div>
     </div>
 
-    <!-- lista razgovora -->
+    <!-- conversation list -->
     <div class="conversation-list" *ngIf="searchResults.length === 0">
       <div class="list-section-label" *ngIf="searchResults.length === 0 && conversations.length > 0">
-        Razgovori
+        Conversations
       </div>
       <div
         class="conversation-item"
@@ -71,7 +71,7 @@
         </div>
         <div class="info">
           <p class="name">{{ getOtherUser(conv).firstName }} {{ getOtherUser(conv).lastName }}</p>
-          <p class="last-message" *ngIf="conv.lastMessageAt">Poslednja aktivnost</p>
+          <p class="last-message" *ngIf="conv.lastMessageAt">Recent activity</p>
         </div>
         <span class="unread-badge" *ngIf="conv.unreadCount && conv.unreadCount > 0">
           {{ conv.unreadCount }}
@@ -79,13 +79,13 @@
       </div>
 
       <p class="empty-state" *ngIf="conversations.length === 0">
-        Nemate nijedan razgovor. Pretražite korisnike da započnete ćaskanje!
+        You have no conversations yet. Search for users to start chatting!
       </p>
     </div>
 
     <div class="conversation-list" *ngIf="searchResults.length === 0 && filteredGroups.length > 0">
       <div class="list-section-label" *ngIf="searchResults.length === 0 && filteredGroups.length > 0">
-        Grupe
+        Groups
       </div>
       <div
         class="conversation-item"
@@ -100,7 +100,7 @@
         </div>
         <div class="info">
           <p class="name">{{ group.name }}</p>
-          <p class="last-message">{{ group.members.length }} članova</p>
+          <p class="last-message">{{ group.members.length }} {{ group.members.length === 1 ? 'member' : 'members' }}</p>
         </div>
       </div>
     </div>
@@ -120,15 +120,15 @@
       </div>
 
       <div class="profile-menu" *ngIf="profileMenuOpen">
-        <a routerLink="/profile" class="menu-item">Izmeni profil</a>
+        <a routerLink="/profile" class="menu-item">Edit profile</a>
         <a *ngIf="currentRole === 'ADMIN'" routerLink="/admin" class="menu-item">Admin panel</a>
-        <a *ngIf="currentRole === 'ADMIN'" routerLink="/admin/analytics" class="menu-item">Analitika</a>
-        <button class="menu-item logout" (click)="logout()">Odjava</button>
+        <a *ngIf="currentRole === 'ADMIN'" routerLink="/admin/analytics" class="menu-item">Analytics</a>
+        <button class="menu-item logout" (click)="logout()">Log out</button>
       </div>
     </div>
   </div>
 
-  <!-- DESNA STRANA - poruke -->
+  <!-- RIGHT SIDE - messages -->
   <div class="chat-window">
     <app-group-chat
       *ngIf="activeGroup"
@@ -139,7 +139,7 @@
     </app-group-chat>
 
     <div *ngIf="!activeConversation && !activeGroup" class="no-conversation">
-      <p>Izaberite razgovor da započnete ćaskanje</p>
+      <p>Select a conversation to start chatting</p>
     </div>
 
     <div *ngIf="activeConversation" class="chat-content">
@@ -161,7 +161,7 @@
           <div class="message-search" *ngIf="messageSearchOpen">
             <input
               type="text"
-              placeholder="Pretraži poruke..."
+              placeholder="Search messages..."
               [(ngModel)]="messageSearchQuery"
               (input)="onMessageSearch()"
               (keyup.escape)="closeMessageSearch()">
@@ -170,13 +170,13 @@
 
           <button class="action-btn" (click)="toggleMessageSearch()" [class.active]="messageSearchOpen">🔍</button>
           <button class="action-btn" routerLink="/starred">⭐</button>
-          <button class="action-btn delete-btn" (click)="deleteConversation()" title="Obriši razgovor">🗑</button>
+          <button class="action-btn delete-btn" (click)="deleteConversation()" title="Delete conversation">🗑</button>
           <button class="action-btn" (click)="toggleConversationInfo()" [class.active]="conversationInfoOpen">⚙️</button>        </div>
       </div>
 
       <div class="conversation-info-panel" *ngIf="activeConversation && conversationInfoOpen" (click)="$event.stopPropagation()">
         <div class="panel-header">
-          <h3>Podaci o razgovoru</h3>
+          <h3>Conversation info</h3>
           <span class="modal-close" (click)="toggleConversationInfo()">✕</span>
         </div>
 
@@ -184,7 +184,7 @@
           <div class="avatar-preview">
             <img *ngIf="getOtherUser(activeConversation).profilePicture"
                  [src]="getOtherUser(activeConversation).profilePicture"
-                 alt="Profilna slika" />
+                 alt="Profile picture" />
             <span *ngIf="!getOtherUser(activeConversation).profilePicture">
         {{ getOtherUser(activeConversation).firstName[0] }}{{ getOtherUser(activeConversation).lastName[0] }}
       </span>
@@ -199,8 +199,8 @@
           </p>
 
           <div class="panel-section">
-            <label class="section-label">Razgovor otvoren</label>
-            <p class="conversation-date">{{ activeConversation.createdAt | date:'dd.MM.yyyy.' }}</p>
+            <label class="section-label">Conversation started</label>
+            <p class="conversation-date">{{ activeConversation.createdAt | date:'d MMM yyyy' }}</p>
           </div>
         </div>
       </div>
@@ -218,16 +218,16 @@
 
           <div class="options-menu" [style.display]="openPickerId === msg.id ? 'flex' : 'none'">
             <div class="star-row" (click)="toggleStar(msg)">
-              <span class="star-label">{{ msg.starred ? '⭐ Ukloni iz sačuvanih' : '☆ Sačuvaj poruku' }}</span>
+              <span class="star-label">{{ msg.starred ? '⭐ Unstar message' : '☆ Star message' }}</span>
             </div>
             <div class="star-row" (click)="setReply(msg)">
-              <span class="star-label">↩ Odgovori</span>
+              <span class="star-label">↩ Reply</span>
             </div>
             <div class="star-row" (click)="openForwardModal(msg)">
-              <span class="star-label">↪ Prosleđi</span>
+              <span class="star-label">↪ Forward</span>
             </div>
             <div class="star-row delete-row" (click)="deleteMessage(msg)">
-              <span class="star-label">🗑 Obriši</span>
+              <span class="star-label">🗑 Delete</span>
             </div>
           </div>
 
@@ -236,7 +236,7 @@
             <span class="reply-text">{{ msg.replyTo.content }}</span>
           </div>
 
-          <p class="forwarded-label" *ngIf="msg.forwarded">↪ Prosleđeno</p>
+          <p class="forwarded-label" *ngIf="msg.forwarded">↪ Forwarded</p>
 
           <div class="voice-message" *ngIf="msg.voiceMessageId; else textContent">
             <audio controls [src]="getVoiceStreamUrl(msg.voiceMessageId)" (click)="$event.stopPropagation()"></audio>
@@ -247,7 +247,7 @@
           </ng-template>
 
           <div class="message-toolbar" (click)="$event.stopPropagation()">
-            <button class="msg-react-btn" (click)="openReactionPicker(msg.id)" title="Reaguj">
+            <button class="msg-react-btn" (click)="openReactionPicker(msg.id)" title="React">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
@@ -255,7 +255,7 @@
                 <line x1="15" y1="9" x2="15.01" y2="9"></line>
               </svg>
             </button>
-            <button class="msg-options-btn" (click)="openPicker(msg.id)" title="Opcije">⋮</button>
+            <button class="msg-options-btn" (click)="openPicker(msg.id)" title="Options">⋮</button>
           </div>
 
           <div class="reactions" *ngIf="msg.reactions && msg.reactions.length > 0">
@@ -293,17 +293,17 @@
         <div class="input-row" *ngIf="!isRecording">
           <input
             type="text"
-            placeholder="Unesite poruku..."
+            placeholder="Type a message..."
             [(ngModel)]="newMessageText"
             (keyup.enter)="sendMessage()">
-          <button class="mic-btn" (click)="startRecording()" title="Snimi glasovnu poruku">🎤</button>
-          <button (click)="sendMessage()">Pošalji</button>
+          <button class="mic-btn" (click)="startRecording()" title="Record a voice message">🎤</button>
+          <button (click)="sendMessage()">Send</button>
         </div>
 
         <div class="input-row recording-row" *ngIf="isRecording">
-          <span class="recording-indicator">🔴 Snimanje... {{ recordingSeconds }}s</span>
-          <button class="mic-btn cancel" (click)="cancelRecording()" title="Otkaži">✕</button>
-          <button (click)="stopAndSendRecording()">Pošalji snimak</button>
+          <span class="recording-indicator">🔴 Recording... {{ recordingSeconds }}s</span>
+          <button class="mic-btn cancel" (click)="cancelRecording()" title="Cancel">✕</button>
+          <button (click)="stopAndSendRecording()">Send recording</button>
         </div>
       </div>
     </div>
@@ -312,13 +312,13 @@
   <div class="forward-overlay" *ngIf="forwardModalOpen" (click)="closeForwardModal()">
     <div class="forward-modal" (click)="$event.stopPropagation()">
       <div class="forward-header">
-        <h3>Prosleđivanje poruke</h3>
+        <h3>Forward message</h3>
         <span class="forward-close" (click)="closeForwardModal()">✕</span>
       </div>
       <div class="forward-search">
         <input
           type="text"
-          placeholder="Pretraži korisnike i grupe..."
+          placeholder="Search users and groups..."
           [(ngModel)]="forwardSearch" />
       </div>
       <div class="forward-list">
@@ -334,11 +334,11 @@
           </div>
           <div class="info">
             <p class="name">{{ item.name }}</p>
-            <p class="username" *ngIf="item.type === 'group'">Grupa</p>
+            <p class="username" *ngIf="item.type === 'group'">Group</p>
           </div>
         </div>
         <p class="empty-state" *ngIf="filteredForwardItems.length === 0">
-          Nema rezultata.
+          No results.
         </p>
       </div>
     </div>
