@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GroupService } from '../../services/group';
@@ -20,7 +20,8 @@ export class JoinGroup implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private groupService: GroupService,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -47,6 +48,7 @@ export class JoinGroup implements OnInit {
         this.status = 'success';
         this.groupName = group.name;
         localStorage.removeItem('pendingInviteCode');
+        this.cdr.detectChanges();
 
         setTimeout(() => {
           this.router.navigate(['/chat'], { queryParams: { groupId: group.id } });
@@ -55,6 +57,7 @@ export class JoinGroup implements OnInit {
       error: (err: any) => {
         this.status = 'error';
         this.errorMessage = err?.error || 'The invite link is invalid or has expired.';
+        this.cdr.detectChanges();
       }
     });
   }

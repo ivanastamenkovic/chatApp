@@ -41,6 +41,7 @@ export class Register {
     }).subscribe({
       next: () => {
         this.successMessage = 'Registration successful! Please wait for administrator approval.';
+        this.cdr.detectChanges();
         setTimeout(() => this.router.navigate(['/login']), 2500);
       },
       error: (err) => {
